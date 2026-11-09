@@ -1,19 +1,15 @@
 import { Routes, Route } from 'react-router-dom'
-
-function Sementara({ judul }) {
-  return (
-    <div className="min-h-screen bg-surface p-8">
-      <h1 className="text-3xl font-bold text-navy">{judul}</h1>
-      <p className="mt-2 text-muted">Halaman sementara.</p>
-    </div>
-  )
-}
+import ProtectedRoute from './components/ProtectedRoute'
+import LoginPage from './pages/LoginPage'
+import BerandaSementara from './pages/BerandaSementara'
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Sementara judul="Calceus" />} />
-      <Route path="/login" element={<Sementara judul="Login" />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute menuKey="dashboard" />}>
+        <Route path="/" element={<BerandaSementara />} />
+      </Route>
     </Routes>
   )
 }
