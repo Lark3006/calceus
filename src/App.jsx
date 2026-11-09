@@ -1,12 +1,20 @@
-function App() {
+import { Routes, Route } from 'react-router-dom'
+
+function Sementara({ judul }) {
   return (
     <div className="min-h-screen bg-surface p-8">
-      <h1 className="text-3xl font-bold text-navy">Calceus</h1>
-      <p className="mt-2 text-muted">Tailwind CSS aktif.</p>
-      <button className="mt-4 rounded-lg bg-primary px-4 py-2 text-white hover:bg-navy">
-        Tes Tailwind
-      </button>
+      <h1 className="text-3xl font-bold text-navy">{judul}</h1>
+      <p className="mt-2 text-muted">Halaman sementara.</p>
     </div>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Sementara judul="Calceus" />} />
+      <Route path="/login" element={<Sementara judul="Login" />} />
+    </Routes>
   )
 }
 
