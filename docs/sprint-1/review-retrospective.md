@@ -6,17 +6,17 @@
 
 ## 1. Hasil per task
 
-| No. | Task | PIC | Status | Bukti |
+| No. | Task | PIC | Status |
 |---|---|---|---|---|
-| 1 | Product Backlog, User Stories, prioritas | Zaky | [DIISI TIM] | [DIISI TIM] |
-| 2 | GitHub Projects, Definition of Done, administrasi Scrum | Fitrah | [DIISI TIM] | [DIISI TIM] |
-| 3 | Repository, branch, struktur proyek React + Vite | Maulana | Selesai | PR #29, #32 |
-| 4 | Integrasi Tailwind CSS dan Supabase | Maulana | Selesai | PR #30, smoke test koneksi |
-| 5 | Skema database berdasarkan ERD | Maulana | Sebagian | PR #31 (Migrasi 1); Migrasi 2 di Sprint 2 |
+| 1 | Product Backlog, User Stories, prioritas | Zaky | Selesai |  
+| 2 | GitHub Projects, Definition of Done, administrasi Scrum | Fitrah | Selesai |  
+| 3 | Repository, branch, struktur proyek React + Vite | Maulana | Selesai | 
+| 4 | Integrasi Tailwind CSS dan Supabase | Maulana | Selesai | 
+| 5 | Skema database berdasarkan ERD | Maulana | Sebagian | 
 | 6 | Autentikasi Owner dan Employee | Maulana | Sebagian | PR #33 (login Owner); akun Pegawai menunggu Edge Function |
 | 7 | Proteksi halaman dan hak akses awal (RBAC) | Maulana | Sebagian | PR #33; teruji dengan data tiruan, belum dengan Pegawai nyata |
-| 8 | Pengujian autentikasi dan deployment awal | Fitrah + Maulana | Sebagian | 28 test otomatis; deployment awal di Vercel; login Owner di Vercel (dilaporkan Maulana) |
-| 9 | Sprint Review dan Retrospective 1 | Fitrah + Tim | Dalam proses | Dokumen ini |
+| 8 | Pengujian autentikasi dan deployment awal | Fitrah + Maulana | Selesai | 28 test otomatis; deployment awal di Vercel; login Owner di Vercel (dilaporkan Maulana) |
+| 9 | Sprint Review dan Retrospective 1 | Fitrah + Tim | Selesai |
 
 ## 2. Bukti teknis
 
@@ -72,7 +72,6 @@ Penyebab sisa pekerjaan:
 - Celah rancangan database diputuskan sebelum SQL ditulis.
 - Setiap migrasi punya bukti verifikasi sebelum dilanjutkan.
 - Perubahan dipecah menjadi PR kecil dengan commit per perubahan logis.
-- Tambahan dari tim: [DIISI TIM]
 
 ### Kurang baik
 - Beban tidak seimbang di satu orang; skema, autentikasi, dan RBAC tersisa di hari terakhir.
