@@ -1,14 +1,23 @@
 import { Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
+import AppShell from './components/AppShell'
 import LoginPage from './pages/LoginPage'
-import BerandaSementara from './pages/BerandaSementara'
+import HalamanSementara from './pages/HalamanSementara'
+import { DAFTAR_MENU } from './lib/menu'
 
 function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route element={<ProtectedRoute menuKey="dashboard" />}>
-        <Route path="/" element={<BerandaSementara />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => (
+            <Route key={menu.to} element={<ProtectedRoute menuKey={menu.key} />}>
+              <Route path={menu.to} element={<HalamanSementara judul={menu.label} />} />
+            </Route>
+          ))}
+          <Route path="/pengaturan" element={<HalamanSementara judul="Pengaturan" />} />
+        </Route>
       </Route>
     </Routes>
   )
