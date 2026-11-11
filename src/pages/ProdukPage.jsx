@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Package, Search } from 'lucide-react'
-import { ambilDaftarProduk } from '../lib/produkApi'
+import { Package, Plus, Search } from 'lucide-react'
+import {
+  ambilDaftarProduk,
+  ambilKategori,
+  ambilMerek,
+  buatKategori,
+  buatMerek,
+  buatProduk,
+  ubahProduk,
+  ubahStatusProduk,
+} from '../lib/produkApi'
 import { formatRupiah } from '../lib/format'
 import { ringkasStok } from '../lib/stok'
+import { pesanGalatSimpan } from '../lib/pesanGalat'
+import FormProduk from '../components/FormProduk'
 
 function Lencana({ kelas, children }) {
   return (
@@ -12,10 +23,41 @@ function Lencana({ kelas, children }) {
   )
 }
 
+function PanelOpsi({ galat, onTutup }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4">
+      <div role="dialog" aria-modal="true" aria-label="Memuat formulir" className="mt-8 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        {galat ? (
+          <>
+            <p role="alert" className="text-sm text-danger">
+              Gagal memuat kategori dan merek.
+            </p>
+            <button
+              type="button"
+              onClick={onTutup}
+              className="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-ink hover:bg-slate-50"
+            >
+              Tutup
+            </button>
+          </>
+        ) : (
+          <p className="text-sm text-muted">Memuat kategori dan merek...</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const urutkanNama = (kolom) => (a, b) => a[kolom].localeCompare(b[kolom])
+
 function ProdukPage() {
   const [percobaan, setPercobaan] = useState(0)
   const [hasil, setHasil] = useState({ untuk: -1, data: [], galat: null })
   const [cari, setCari] = useState('')
+  const [form, setForm] = useState(null)
+  const [opsi, setOpsi] = useState({ siap: false, galat: null, kategori: [], merek: [] })
+  const [konfirmasiId, setKonfirmasiId] = useState(null)
+  const [pesan, setPesan] = useState(null)
 
   useEffect(() => {
     let dibatalkan = false
@@ -31,7 +73,8 @@ function ProdukPage() {
     }
   }, [percobaan])
 
-  const memuat = hasil.untuk !== percobaan
+  // Daftar lama tetap tampil saat dimuat ulang setelah menyimpan
+  const memuat = hasil.untuk === -1 || (hasil.galat && hasil.untuk !== percobaan)
 
   const baris = useMemo(() => {
     const kata = cari.trim().toLowerCase()
@@ -43,10 +86,79 @@ function ProdukPage() {
     )
   }, [hasil.data, cari])
 
+  async function bukaForm(produk) {
+    setPesan(null)
+    setForm({ produk })
+    setOpsi({ siap: false, galat: null, kategori: [], merek: [] })
+    try {
+      const [kategori, merek] = await Promise.all([ambilKategori(), ambilMerek()])
+      setOpsi({ siap: true, galat: null, kategori, merek })
+    } catch (galat) {
+      setOpsi({ siap: false, galat, kategori: [], merek: [] })
+    }
+  }
+
+  async function simpanProduk(payload) {
+    if (form?.produk) await ubahProduk(form.produk.id, payload)
+    else await buatProduk(payload)
+    setForm(null)
+    setPesan({ jenis: 'sukses', teks: 'Produk disimpan.' })
+    setPercobaan((n) => n + 1)
+  }
+
+  async function buatKategoriBaru(nama) {
+    const baru = await buatKategori(nama)
+    setOpsi((lama) => ({
+      ...lama,
+      kategori: [...lama.kategori, baru].sort(urutkanNama('category_name')),
+    }))
+    return baru
+  }
+
+  async function buatMerekBaru(nama) {
+    const baru = await buatMerek(nama)
+    setOpsi((lama) => ({ ...lama, merek: [...lama.merek, baru].sort(urutkanNama('brand_name')) }))
+    return baru
+  }
+
+  async function ubahStatus(produk, aktif) {
+    setKonfirmasiId(null)
+    try {
+      await ubahStatusProduk(produk.id, aktif)
+      setPesan({ jenis: 'sukses', teks: aktif ? 'Produk diaktifkan.' : 'Produk dinonaktifkan.' })
+      setPercobaan((n) => n + 1)
+    } catch (error) {
+      setPesan({ jenis: 'galat', teks: pesanGalatSimpan(error, 'status produk') })
+    }
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-navy">Data Produk</h1>
-      <p className="mt-1 text-sm text-muted">Kelola seluruh produk sepatu di toko Anda.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-navy">Data Produk</h1>
+          <p className="mt-1 text-sm text-muted">Kelola seluruh produk sepatu di toko Anda.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => bukaForm(null)}
+          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-navy"
+        >
+          <Plus size={16} aria-hidden="true" />
+          Tambah Produk
+        </button>
+      </div>
+
+      {pesan && (
+        <p
+          role="status"
+          className={`mt-4 rounded-lg px-3 py-2 text-sm ${
+            pesan.jenis === 'sukses' ? 'bg-green-50 text-success' : 'bg-red-50 text-danger'
+          }`}
+        >
+          {pesan.teks}
+        </p>
+      )}
 
       <div className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
         <div className="relative max-w-sm">
@@ -90,7 +202,7 @@ function ProdukPage() {
 
         {!memuat && !hasil.galat && baris.length > 0 && (
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[860px] text-left text-sm">
               <caption className="sr-only">Daftar produk</caption>
               <thead className="border-b border-slate-200 text-xs uppercase text-muted">
                 <tr>
@@ -99,7 +211,8 @@ function ProdukPage() {
                   <th className="py-3 pr-4 font-medium">Kategori</th>
                   <th className="py-3 pr-4 font-medium">Harga</th>
                   <th className="py-3 pr-4 font-medium">Stok</th>
-                  <th className="py-3 font-medium">Status</th>
+                  <th className="py-3 pr-4 font-medium">Status</th>
+                  <th className="py-3 text-right font-medium">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -138,11 +251,61 @@ function ProdukPage() {
                           </div>
                         )}
                       </td>
-                      <td className="py-3">
+                      <td className="py-3 pr-4">
                         {p.is_active ? (
                           <Lencana kelas="bg-green-50 text-success">Aktif</Lencana>
                         ) : (
                           <Lencana kelas="bg-slate-100 text-muted">Nonaktif</Lencana>
+                        )}
+                      </td>
+                      <td className="py-3">
+                        {konfirmasiId === p.id ? (
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => ubahStatus(p, false)}
+                              className="rounded-lg bg-danger px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                            >
+                              Ya, nonaktifkan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setKonfirmasiId(null)}
+                              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => bukaForm(p)}
+                              aria-label={`Ubah ${p.product_name}`}
+                              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                            >
+                              Ubah
+                            </button>
+                            {p.is_active ? (
+                              <button
+                                type="button"
+                                onClick={() => setKonfirmasiId(p.id)}
+                                aria-label={`Nonaktifkan ${p.product_name}`}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                              >
+                                Nonaktifkan
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => ubahStatus(p, true)}
+                                aria-label={`Aktifkan ${p.product_name}`}
+                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                              >
+                                Aktifkan
+                              </button>
+                            )}
+                          </div>
                         )}
                       </td>
                     </tr>
@@ -153,6 +316,22 @@ function ProdukPage() {
           </div>
         )}
       </div>
+
+      {form &&
+        (opsi.siap ? (
+          <FormProduk
+            key={form.produk?.id ?? 'baru'}
+            produk={form.produk}
+            kategori={opsi.kategori}
+            merek={opsi.merek}
+            onSimpan={simpanProduk}
+            onBatal={() => setForm(null)}
+            onBuatKategori={buatKategoriBaru}
+            onBuatMerek={buatMerekBaru}
+          />
+        ) : (
+          <PanelOpsi galat={opsi.galat} onTutup={() => setForm(null)} />
+        ))}
     </div>
   )
 }
