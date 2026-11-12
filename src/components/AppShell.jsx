@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu, LogOut } from 'lucide-react'
 import Sidebar from './Sidebar'
@@ -48,7 +48,9 @@ function AppShell() {
           </div>
         </header>
         <main className="p-4 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<p className="text-sm text-muted">Memuat halaman...</p>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
