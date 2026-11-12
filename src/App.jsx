@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
-import LoginPage from './pages/LoginPage'
-import HalamanSementara from './pages/HalamanSementara'
-import ProdukPage from './pages/ProdukPage'
 import { DAFTAR_MENU } from './lib/menu'
+
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const HalamanSementara = lazy(() => import('./pages/HalamanSementara'))
+const ProdukPage = lazy(() => import('./pages/ProdukPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = { '/produk': ProdukPage }
@@ -12,7 +14,14 @@ const HALAMAN_ASLI = { '/produk': ProdukPage }
 function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/login"
+        element={
+          <Suspense fallback={null}>
+            <LoginPage />
+          </Suspense>
+        }
+      />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => {
