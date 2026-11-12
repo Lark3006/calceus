@@ -8,6 +8,7 @@ import {
   buatProduk,
   ubahProduk,
   ubahStatusProduk,
+  ambilVarian,
 } from '../lib/produkApi'
 
 vi.mock('../lib/produkApi', () => ({
@@ -19,6 +20,7 @@ vi.mock('../lib/produkApi', () => ({
   buatProduk: vi.fn(),
   ubahProduk: vi.fn(),
   ubahStatusProduk: vi.fn(),
+  ambilVarian: vi.fn(),
 }))
 
 const produk = (nama, merek, varian = [], aktif = true) => ({
@@ -171,5 +173,14 @@ describe('ProdukPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Tambah Produk' }))
     expect(await screen.findByText(/gagal memuat kategori dan merek/i)).toBeTruthy()
+  })
+
+    it('membuka dialog varian untuk produk yang dipilih', async () => {
+    vi.mocked(ambilDaftarProduk).mockResolvedValue([produk('Samba', 'Adidas')])
+    vi.mocked(ambilVarian).mockResolvedValue([])
+    render(<ProdukPage />)
+
+    fireEvent.click(await screen.findByText('Varian'))
+    expect(await screen.findByText('Varian: Samba')).toBeTruthy()
   })
 })
