@@ -272,14 +272,6 @@ function ProdukPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => setProdukVarian(p)}
-                              aria-label={`Varian ${p.product_name}`}
-                              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
-                              >
-                                Varian
-                              </button>
-                            <button
-                              type="button"
                               onClick={() => setKonfirmasiId(null)}
                               className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
                             >
@@ -288,6 +280,14 @@ function ProdukPage() {
                           </div>
                         ) : (
                           <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setProdukVarian(p)}
+                              aria-label={`Varian ${p.product_name}`}
+                              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                            >
+                              Varian
+                            </button>
                             <button
                               type="button"
                               onClick={() => bukaForm(p)}
