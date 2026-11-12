@@ -13,3 +13,12 @@ export function pesanGalatSimpan(error, objek = 'data') {
   }
   return `Gagal menyimpan ${objek}. Coba lagi beberapa saat.`
 }
+
+export function pesanGalatVarian(error) {
+  if (!error) return null
+  if (error.code === '23505') return 'Varian dengan ukuran dan warna itu sudah ada.'
+  if (error.code === '23503') {
+    return 'Varian ini sudah punya riwayat stok atau transaksi sehingga tidak dapat dihapus.'
+  }
+  return pesanGalatSimpan(error, 'varian')
+}
