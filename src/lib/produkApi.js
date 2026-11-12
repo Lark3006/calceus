@@ -79,3 +79,44 @@ export async function ubahStatusProduk(id, aktif) {
   pastikanTerubah(data)
   return data[0]
 }
+
+export async function ambilVarian(idProduk) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .select('id, size, color, stock_quantity, minimum_stock')
+    .eq('product_id', idProduk)
+  if (error) throw error
+  return data
+}
+
+export async function buatVarian(idProduk, payload) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .insert({ product_id: idProduk, ...payload })
+    .select('id')
+    .single()
+  if (error) throw error
+  return data
+}
+
+export async function ubahVarian(id, payload) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .update(payload)
+    .eq('id', id)
+    .select('id')
+  if (error) throw error
+  pastikanTerubah(data)
+  return data[0]
+}
+
+export async function hapusVarian(id) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .delete()
+    .eq('id', id)
+    .select('id')
+  if (error) throw error
+  pastikanTerubah(data)
+  return data[0]
+}
