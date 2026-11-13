@@ -14,6 +14,7 @@ import { formatRupiah } from '../lib/format'
 import { ringkasStok } from '../lib/stok'
 import { pesanGalatSimpan } from '../lib/pesanGalat'
 import FormProduk from '../components/FormProduk'
+import DialogVarian from '../components/DialogVarian'
 
 function Lencana({ kelas, children }) {
   return (
@@ -58,6 +59,7 @@ function ProdukPage() {
   const [opsi, setOpsi] = useState({ siap: false, galat: null, kategori: [], merek: [] })
   const [konfirmasiId, setKonfirmasiId] = useState(null)
   const [pesan, setPesan] = useState(null)
+  const [produkVarian, setProdukVarian] = useState(null)
 
   useEffect(() => {
     let dibatalkan = false
@@ -280,6 +282,14 @@ function ProdukPage() {
                           <div className="flex justify-end gap-2">
                             <button
                               type="button"
+                              onClick={() => setProdukVarian(p)}
+                              aria-label={`Varian ${p.product_name}`}
+                              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                            >
+                              Varian
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => bukaForm(p)}
                               aria-label={`Ubah ${p.product_name}`}
                               className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
@@ -332,6 +342,14 @@ function ProdukPage() {
         ) : (
           <PanelOpsi galat={opsi.galat} onTutup={() => setForm(null)} />
         ))}
+
+        {produkVarian && (
+          <DialogVarian
+            produk={produkVarian}
+            onTutup={() => setProdukVarian(null)}
+            onBerubah={() => setPercobaan((n) => n + 1)}
+          />
+        )}
     </div>
   )
 }
