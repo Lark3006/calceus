@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pesanGalatSimpan, pesanGalatVarian } from './pesanGalat'
+import { pesanGalatSimpan, pesanGalatVarian, pesanGalatBarangMasuk } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -41,4 +41,24 @@ describe('pesanGalatVarian', () => {
   it('meneruskan galat lain ke pesan umum', () => {
     expect(pesanGalatVarian({ code: '42501' })).toMatch(/tidak memiliki izin/i)
   })
+
+  describe('pesanGalatBarangMasuk', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatBarangMasuk({ code: '22023', message: 'Daftar barang masuk tidak boleh kosong' })).toBe(
+      'Daftar barang masuk tidak boleh kosong',
+    )
+  })
+
+  it('pesan izin untuk kode 42501', () => {
+    expect(pesanGalatBarangMasuk({ code: '42501' })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan untuk varian atau pemasok yang tidak ditemukan', () => {
+    expect(pesanGalatBarangMasuk({ code: '23503' })).toMatch(/tidak ditemukan/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatBarangMasuk({ code: 'XX000' })).toBe('Gagal mencatat barang masuk. Coba lagi beberapa saat.')
+  })
+})
 })

@@ -22,3 +22,15 @@ export function pesanGalatVarian(error) {
   }
   return pesanGalatSimpan(error, 'varian')
 }
+
+// Pesan dari fungsi database (kode 22023) sudah berbahasa Indonesia dan aman ditampilkan
+export function pesanGalatBarangMasuk(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Anda tidak memiliki izin mencatat barang masuk.'
+  if (error.code === '23503') return 'Varian atau pemasok tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal mencatat barang masuk. Coba lagi beberapa saat.'
+}

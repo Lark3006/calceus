@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatRupiah } from './format'
+import { formatRupiah, formatTanggal } from './format'
 
 // Intl memakai spasi tak terputus (NBSP) setelah "Rp"; disamakan agar test stabil
 const rapikan = (teks) => teks.replace(/\u00a0/g, ' ')
@@ -22,4 +22,15 @@ describe('formatRupiah', () => {
     expect(formatRupiah(undefined)).toBe('-')
     expect(formatRupiah('abc')).toBe('-')
   })
+
+  describe('formatTanggal', () => {
+  it('mengembalikan tanda strip untuk nilai kosong atau tidak valid', () => {
+    expect(formatTanggal(null)).toBe('-')
+    expect(formatTanggal('bukan-tanggal')).toBe('-')
+  })
+
+  it('memformat tanggal yang valid', () => {
+    expect(formatTanggal('2026-11-13T02:00:00Z')).toContain('2026')
+  })
+})
 })
