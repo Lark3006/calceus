@@ -7,9 +7,10 @@ import { DAFTAR_MENU } from './lib/menu'
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const HalamanSementara = lazy(() => import('./pages/HalamanSementara'))
 const ProdukPage = lazy(() => import('./pages/ProdukPage'))
+const BarangMasukPage = lazy(() => import('./pages/BarangMasukPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
-const HALAMAN_ASLI = { '/produk': ProdukPage }
+const HALAMAN_ASLI = { '/produk': ProdukPage, '/barang-masuk': BarangMasukPage }
 
 function App() {
   return (
