@@ -34,3 +34,14 @@ export function pesanGalatBarangMasuk(error) {
   }
   return 'Gagal mencatat barang masuk. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatPenyesuaian(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Anda tidak memiliki izin menyesuaikan stok.'
+  if (error.code === 'P0002') return 'Varian tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal menyesuaikan stok. Coba lagi beberapa saat.'
+}
