@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pesanGalatSimpan, pesanGalatVarian, pesanGalatBarangMasuk, pesanGalatPenyesuaian } from './pesanGalat'
+import { pesanGalatSimpan, pesanGalatVarian, pesanGalatBarangMasuk, pesanGalatPenyesuaian, pesanGalatPenjualan } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -79,6 +79,26 @@ describe('pesanGalatPenyesuaian', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatPenyesuaian({ code: 'XX000' })).toBe('Gagal menyesuaikan stok. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatPenjualan', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(
+      pesanGalatPenjualan({ code: '22023', message: 'Stok tidak cukup untuk Samba 42 / Hitam (tersisa 1)' }),
+    ).toBe('Stok tidak cukup untuk Samba 42 / Hitam (tersisa 1)')
+  })
+
+  it('pesan izin untuk kode 42501', () => {
+    expect(pesanGalatPenjualan({ code: '42501' })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan untuk varian yang tidak ditemukan', () => {
+    expect(pesanGalatPenjualan({ code: 'P0002' })).toMatch(/tidak ditemukan/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatPenjualan({ code: 'XX000' })).toBe('Gagal menyimpan transaksi. Coba lagi beberapa saat.')
   })
 })
 })
