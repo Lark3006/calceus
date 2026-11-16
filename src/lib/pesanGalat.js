@@ -45,3 +45,14 @@ export function pesanGalatPenyesuaian(error) {
   }
   return 'Gagal menyesuaikan stok. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatPenjualan(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Anda tidak memiliki izin membuat transaksi.'
+  if (error.code === 'P0002') return 'Varian tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal menyimpan transaksi. Coba lagi beberapa saat.'
+}
