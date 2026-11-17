@@ -56,3 +56,25 @@ export function pesanGalatPenjualan(error) {
   }
   return 'Gagal menyimpan transaksi. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatEdit(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Anda tidak memiliki izin mengedit transaksi.'
+  if (error.code === 'P0002') return 'Transaksi atau varian tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal menyimpan perubahan. Coba lagi beberapa saat.'
+}
+
+export function pesanGalatPembatalan(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Hanya Owner yang boleh membatalkan transaksi.'
+  if (error.code === 'P0002') return 'Transaksi tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal membatalkan transaksi. Coba lagi beberapa saat.'
+}

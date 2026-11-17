@@ -43,8 +43,30 @@ export async function ambilTransaksi() {
 export async function ambilItemTransaksi(idTransaksi) {
   const { data, error } = await supabase
     .from('transaction_items')
-    .select('id, quantity, unit_price, subtotal, product_variants ( size, color, products ( product_name ) )')
+    .select(
+      'id, variant_id, quantity, unit_price, subtotal, product_variants ( size, color, stock_quantity, products ( product_name ) )',
+    )
     .eq('transaction_id', idTransaksi)
   if (error) throw error
   return data
+}
+
+// Edit isi keranjang lewat fungsi database edit_sale (izin sales)
+export async function editPenjualan({ idTransaksi, catatan, items }) {
+  const { data, error } = await supabase.rpc('edit_sale', {
+    p_transaction_id: idTransaksi,
+    p_notes: catatan,
+    p_items: items,
+  })
+  if (error) throw error
+  return data
+}
+
+// Pembatalan lewat fungsi database cancel_sale (hanya Owner)
+export async function batalkanPenjualan({ idTransaksi, alasan }) {
+  const { error } = await supabase.rpc('cancel_sale', {
+    p_transaction_id: idTransaksi,
+    p_reason: alasan,
+  })
+  if (error) throw error
 }

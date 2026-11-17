@@ -98,3 +98,39 @@ export function saringProduk(daftar, kata) {
   if (!cari) return daftar
   return daftar.filter((p) => `${p.nama} ${p.merek}`.toLowerCase().includes(cari))
 }
+
+// Saat mengedit, keranjang tidak boleh kosong; untuk membatalkan seluruh transaksi ada Batalkan
+export function validasiEditKeranjang({ keranjang }) {
+  const galat = {}
+  if (!keranjang || keranjang.length === 0) {
+    galat.keranjang =
+      'Transaksi harus memiliki minimal satu barang. Untuk membatalkan seluruh transaksi, gunakan Batalkan.'
+  } else if (keranjang.some((b) => b.jumlah > batasBaris(b))) {
+    galat.keranjang = 'Jumlah melebihi stok yang tersedia.'
+  }
+  return galat
+}
+
+// Item transaksi menjadi baris keranjang. Batas jumlah = stok saat ini + jumlah semula,
+// karena fungsi edit mengembalikan stok lama sebelum memotong stok baru.
+export function susunBarisEdit(items) {
+  return (items ?? []).map((i) => ({
+    variant_id: i.variant_id,
+    nama: i.product_variants?.products?.product_name ?? '-',
+    ukuran: i.product_variants?.size ?? '',
+    warna: i.product_variants?.color ?? '',
+    harga: Number(i.unit_price),
+    stok: (i.product_variants?.stock_quantity ?? 0) + i.quantity,
+    jumlah: i.quantity,
+  }))
+}
+
+export const ALASAN_BATAL_MAKS = 500
+
+// Mengembalikan pesan galat, atau null jika alasan valid
+export function validasiAlasanBatal(alasan) {
+  const teks = (alasan ?? '').trim()
+  if (!teks) return 'Alasan pembatalan wajib diisi.'
+  if (teks.length > ALASAN_BATAL_MAKS) return `Alasan pembatalan maksimal ${ALASAN_BATAL_MAKS} karakter.`
+  return null
+}

@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react'
-import { ambilTransaksi, ambilItemTransaksi } from '../lib/penjualanApi'
+import {
+  ambilTransaksi,
+  ambilItemTransaksi,
+  editPenjualan,
+  batalkanPenjualan,
+} from '../lib/penjualanApi'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { labelMetode } from '../lib/kasir'
 import { labelVarian } from '../lib/barangMasuk'
+import DialogEditTransaksi from './DialogEditTransaksi'
+import DialogBatalTransaksi from './DialogBatalTransaksi'
+
+const KELAS_TOMBOL =
+  'rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50'
 
 function DetailTransaksi({ transaksi, onTutup }) {
   const [hasil, setHasil] = useState({ untuk: null, data: [], galat: null })
@@ -48,11 +58,7 @@ function DetailTransaksi({ transaksi, onTutup }) {
               {formatTanggal(transaksi.transaction_date)} · {labelMetode(transaksi.payment_method)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onTutup}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
-          >
+          <button type="button" onClick={onTutup} className={KELAS_TOMBOL}>
             Tutup
           </button>
         </div>
@@ -102,10 +108,13 @@ function DetailTransaksi({ transaksi, onTutup }) {
   )
 }
 
-function RiwayatTab() {
+function RiwayatTab({ bolehBatal = false }) {
   const [percobaan, setPercobaan] = useState(0)
   const [hasil, setHasil] = useState({ untuk: -1, data: [], galat: null })
   const [dipilih, setDipilih] = useState(null)
+  const [edit, setEdit] = useState(null)
+  const [batal, setBatal] = useState(null)
+  const [pesan, setPesan] = useState(null)
 
   useEffect(() => {
     let dibatalkan = false
@@ -123,8 +132,28 @@ function RiwayatTab() {
 
   const memuat = hasil.untuk === -1 || (hasil.galat && hasil.untuk !== percobaan)
 
+  async function simpanEdit(payload) {
+    await editPenjualan({ idTransaksi: edit.id, ...payload })
+    setEdit(null)
+    setPesan({ jenis: 'sukses', teks: 'Transaksi diperbarui.' })
+    setPercobaan((n) => n + 1)
+  }
+
+  async function batalkan(alasan) {
+    await batalkanPenjualan({ idTransaksi: batal.id, alasan })
+    setBatal(null)
+    setPesan({ jenis: 'sukses', teks: 'Transaksi dibatalkan.' })
+    setPercobaan((n) => n + 1)
+  }
+
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm lg:p-6">
+      {pesan && (
+        <p role="status" className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-success">
+          {pesan.teks}
+        </p>
+      )}
+
       {memuat && <p className="text-sm text-muted">Memuat transaksi...</p>}
 
       {!memuat && hasil.galat && (
@@ -146,7 +175,7 @@ function RiwayatTab() {
 
       {!memuat && !hasil.galat && hasil.data.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <caption className="sr-only">Riwayat transaksi</caption>
             <thead className="border-b border-slate-200 text-xs uppercase text-muted">
               <tr>
@@ -176,15 +205,43 @@ function RiwayatTab() {
                       </span>
                     )}
                   </td>
-                  <td className="py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => setDipilih(t)}
-                      aria-label={`Detail ${t.transaction_number}`}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
-                    >
-                      Detail
-                    </button>
+                  <td className="py-3">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDipilih(t)}
+                        aria-label={`Detail ${t.transaction_number}`}
+                        className={KELAS_TOMBOL}
+                      >
+                        Detail
+                      </button>
+                      {t.status === 'completed' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPesan(null)
+                            setEdit(t)
+                          }}
+                          aria-label={`Ubah ${t.transaction_number}`}
+                          className={KELAS_TOMBOL}
+                        >
+                          Ubah
+                        </button>
+                      )}
+                      {t.status === 'completed' && bolehBatal && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPesan(null)
+                            setBatal(t)
+                          }}
+                          aria-label={`Batalkan ${t.transaction_number}`}
+                          className={KELAS_TOMBOL}
+                        >
+                          Batalkan
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -194,6 +251,22 @@ function RiwayatTab() {
       )}
 
       {dipilih && <DetailTransaksi transaksi={dipilih} onTutup={() => setDipilih(null)} />}
+      {edit && (
+        <DialogEditTransaksi
+          key={edit.id}
+          transaksi={edit}
+          onSimpan={simpanEdit}
+          onBatal={() => setEdit(null)}
+        />
+      )}
+      {batal && (
+        <DialogBatalTransaksi
+          key={batal.id}
+          transaksi={batal}
+          onBatalkan={batalkan}
+          onTutup={() => setBatal(null)}
+        />
+      )}
     </div>
   )
 }
