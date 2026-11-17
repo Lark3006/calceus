@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { pesanGalatSimpan, pesanGalatVarian, pesanGalatBarangMasuk, pesanGalatPenyesuaian, pesanGalatPenjualan } from './pesanGalat'
+import { 
+  pesanGalatSimpan,
+  pesanGalatVarian,
+  pesanGalatBarangMasuk,
+  pesanGalatPenyesuaian,
+  pesanGalatPenjualan,
+  pesanGalatEdit,
+  pesanGalatPembatalan } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -99,6 +106,38 @@ describe('pesanGalatPenjualan', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatPenjualan({ code: 'XX000' })).toBe('Gagal menyimpan transaksi. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatEdit', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatEdit({ code: '22023', message: 'Hanya transaksi yang selesai yang dapat diedit' })).toBe(
+      'Hanya transaksi yang selesai yang dapat diedit',
+    )
+  })
+
+  it('pesan izin untuk kode 42501', () => {
+    expect(pesanGalatEdit({ code: '42501' })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatEdit({ code: 'XX000' })).toBe('Gagal menyimpan perubahan. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatPembatalan', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatPembatalan({ code: '22023', message: 'Transaksi sudah dibatalkan' })).toBe(
+      'Transaksi sudah dibatalkan',
+    )
+  })
+
+  it('pesan khusus Owner untuk kode 42501', () => {
+    expect(pesanGalatPembatalan({ code: '42501' })).toMatch(/hanya owner/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatPembatalan({ code: 'XX000' })).toBe('Gagal membatalkan transaksi. Coba lagi beberapa saat.')
   })
 })
 })
