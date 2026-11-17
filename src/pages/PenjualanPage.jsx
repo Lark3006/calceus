@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import KasirTab from '../components/KasirTab'
 import RiwayatTab from '../components/RiwayatTab'
+import { useAuth } from '../hooks/useAuth'
 
 const TAB = [
   { id: 'kasir', label: 'Kasir' },
@@ -8,6 +9,7 @@ const TAB = [
 ]
 
 function PenjualanPage() {
+  const { profile } = useAuth()
   const [aktif, setAktif] = useState('kasir')
 
   return (
@@ -38,7 +40,7 @@ function PenjualanPage() {
         <div hidden={aktif !== 'kasir'}>
           <KasirTab />
         </div>
-        {aktif === 'riwayat' && <RiwayatTab />}
+        {aktif === 'riwayat' && <RiwayatTab bolehBatal={profile?.role === 'owner'} />}
       </div>
     </div>
   )
