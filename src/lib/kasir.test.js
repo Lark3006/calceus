@@ -9,6 +9,10 @@ import {
   validasiKeranjang,
   susunDaftarProduk,
   saringProduk,
+  validasiEditKeranjang,
+  susunBarisEdit,
+  validasiAlasanBatal,
+  ALASAN_BATAL_MAKS,
 } from './kasir'
 
 const produk = { id: 'p1', nama: 'Samba', merek: 'Adidas', harga: 100000 }
@@ -122,5 +126,53 @@ describe('labelMetode', () => {
     expect(labelMetode('bank_transfer')).toBe('Transfer bank')
     expect(labelMetode('qris')).toBe('QRIS')
     expect(labelMetode('lain')).toBe('-')
+  })
+})
+
+describe('validasiEditKeranjang', () => {
+  it('menolak keranjang kosong dengan petunjuk membatalkan', () => {
+    expect(validasiEditKeranjang({ keranjang: [] }).keranjang).toMatch(/minimal satu barang/i)
+  })
+
+  it('menolak jumlah di atas batas stok', () => {
+    expect(validasiEditKeranjang({ keranjang: [baris(5, 3)] }).keranjang).toBeTruthy()
+  })
+
+  it('lolos untuk keranjang yang benar', () => {
+    expect(validasiEditKeranjang({ keranjang: [baris(2, 3)] })).toEqual({})
+  })
+})
+
+describe('susunBarisEdit', () => {
+  it('mengubah item menjadi baris dengan batas stok ditambah jumlah semula', () => {
+    const hasil = susunBarisEdit([
+      {
+        variant_id: 'v1',
+        quantity: 2,
+        unit_price: '100000.00',
+        product_variants: { size: '42', color: 'Hitam', stock_quantity: 3, products: { product_name: 'Samba' } },
+      },
+    ])
+    expect(hasil).toEqual([
+      { variant_id: 'v1', nama: 'Samba', ukuran: '42', warna: 'Hitam', harga: 100000, stok: 5, jumlah: 2 },
+    ])
+  })
+
+  it('menangani daftar kosong', () => {
+    expect(susunBarisEdit(undefined)).toEqual([])
+  })
+})
+
+describe('validasiAlasanBatal', () => {
+  it('menolak alasan kosong', () => {
+    expect(validasiAlasanBatal('   ')).toBeTruthy()
+  })
+
+  it('menolak alasan terlalu panjang', () => {
+    expect(validasiAlasanBatal('a'.repeat(ALASAN_BATAL_MAKS + 1))).toBeTruthy()
+  })
+
+  it('menerima alasan yang wajar', () => {
+    expect(validasiAlasanBatal('salah input')).toBeNull()
   })
 })
