@@ -6,7 +6,8 @@ import {
   pesanGalatPenyesuaian,
   pesanGalatPenjualan,
   pesanGalatEdit,
-  pesanGalatPembatalan } from './pesanGalat'
+  pesanGalatPembatalan,
+  pesanGalatLaporan } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -138,6 +139,22 @@ describe('pesanGalatPembatalan', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatPembatalan({ code: 'XX000' })).toBe('Gagal membatalkan transaksi. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatLaporan', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatLaporan({ code: '22023', message: 'Rentang tanggal tidak valid' })).toBe(
+      'Rentang tanggal tidak valid',
+    )
+  })
+
+  it('pesan izin untuk kode 42501', () => {
+    expect(pesanGalatLaporan({ code: '42501' })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatLaporan({ code: 'XX000' })).toBe('Gagal memuat laporan. Coba lagi beberapa saat.')
   })
 })
 })
