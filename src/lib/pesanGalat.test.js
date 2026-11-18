@@ -7,7 +7,9 @@ import {
   pesanGalatPenjualan,
   pesanGalatEdit,
   pesanGalatPembatalan,
-  pesanGalatLaporan } from './pesanGalat'
+  pesanGalatLaporan,
+  pesanGalatDashboard
+ } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -155,6 +157,22 @@ describe('pesanGalatLaporan', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatLaporan({ code: 'XX000' })).toBe('Gagal memuat laporan. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatDashboard', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatDashboard({ code: '22023', message: 'Batas baris harus antara 1 dan 200' })).toBe(
+      'Batas baris harus antara 1 dan 200',
+    )
+  })
+
+  it('pesan izin untuk kode 42501', () => {
+    expect(pesanGalatDashboard({ code: '42501' })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatDashboard({ code: 'XX000' })).toBe('Gagal memuat dashboard. Coba lagi beberapa saat.')
   })
 })
 })

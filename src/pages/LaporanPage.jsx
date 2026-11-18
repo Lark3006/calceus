@@ -9,20 +9,11 @@ import { RENTANG_CEPAT, formatHariPendek, rentangCepat, validasiRentang } from '
 import { labelMetode } from '../lib/kasir'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { pesanGalatLaporan } from '../lib/pesanGalat'
+import Kartu from '../components/Kartu'
 
 const KELAS_INPUT =
   'mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
 
-function Kartu({ judul, nilai, id }) {
-  return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
-      <p className="text-sm text-muted">{judul}</p>
-      <p data-testid={id} className="mt-1 text-2xl font-bold text-navy">
-        {nilai}
-      </p>
-    </div>
-  )
-}
 
 function LaporanPage() {
   const awal = rentangCepat('bulan_ini')
