@@ -78,3 +78,13 @@ export function pesanGalatPembatalan(error) {
   }
   return 'Gagal membatalkan transaksi. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatLaporan(error) {
+  if (!error) return null
+  if (error.code === '22023' && error.message) return error.message
+  if (error.code === '42501') return 'Anda tidak memiliki izin melihat laporan.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal memuat laporan. Coba lagi beberapa saat.'
+}
