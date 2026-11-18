@@ -9,7 +9,7 @@ import { RENTANG_CEPAT, formatHariPendek, rentangCepat, validasiRentang } from '
 import { labelMetode } from '../lib/kasir'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { pesanGalatLaporan } from '../lib/pesanGalat'
-import Kartu from '../components/Kartu'
+import KartuAngka from '../components/KartuAngka'
 
 const KELAS_INPUT =
   'mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
@@ -153,13 +153,13 @@ function LaporanPage() {
       {!memuat && data && (
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Kartu
+            <KartuAngka
               id="kartu-pendapatan"
               judul="Total pendapatan"
               nilai={formatRupiah(data.ringkasan.total_sales)}
             />
-            <Kartu id="kartu-transaksi" judul="Jumlah transaksi" nilai={String(data.ringkasan.transaction_count)} />
-            <Kartu id="kartu-unit" judul="Unit terjual" nilai={String(data.ringkasan.units_sold)} />
+            <KartuAngka id="kartu-transaksi" judul="Jumlah transaksi" nilai={String(data.ringkasan.transaction_count)} />
+            <KartuAngka id="kartu-unit" judul="Unit terjual" nilai={String(data.ringkasan.units_sold)} />
           </div>
 
           <section className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
