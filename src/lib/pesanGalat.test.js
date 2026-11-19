@@ -8,7 +8,8 @@ import {
   pesanGalatEdit,
   pesanGalatPembatalan,
   pesanGalatLaporan,
-  pesanGalatDashboard
+  pesanGalatDashboard,
+  pesanGalatKatalog,
  } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
@@ -173,6 +174,16 @@ describe('pesanGalatDashboard', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatDashboard({ code: 'XX000' })).toBe('Gagal memuat dashboard. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatKatalog', () => {
+  it('pesan koneksi untuk galat jaringan', () => {
+    expect(pesanGalatKatalog({ name: 'TypeError' })).toMatch(/tidak dapat terhubung/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatKatalog({ code: 'XX000' })).toBe('Gagal memuat katalog. Coba lagi beberapa saat.')
   })
 })
 })

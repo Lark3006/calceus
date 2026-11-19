@@ -98,3 +98,11 @@ export function pesanGalatDashboard(error) {
   }
   return 'Gagal memuat dashboard. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatKatalog(error) {
+  if (!error) return null
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal memuat katalog. Coba lagi beberapa saat.'
+}
