@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   adaStok,
   daftarPilihan,
@@ -6,6 +6,7 @@ import {
   saringKatalog,
   urutkanKatalog,
   urutkanVarian,
+  petakanKatalog,
 } from './katalog'
 
 const samba = { id: '1', nama: 'Samba OG', merek: 'Adidas', kategori: 'Sneakers', harga: 1500000, varian: [] }
@@ -91,5 +92,59 @@ describe('adaStok', () => {
     expect(adaStok({ varian: [{ tersedia: false }, { tersedia: true }] })).toBe(true)
     expect(adaStok({ varian: [{ tersedia: false }] })).toBe(false)
     expect(adaStok({ varian: [] })).toBe(false)
+  })
+})
+
+describe('petakanKatalog', () => {
+  const produkRows = [
+    {
+      id: 'p1',
+      product_name: 'Samba OG',
+      description: 'Klasik',
+      sale_price: '1500000.00',
+      image_url: null,
+      category_name: 'Sneakers',
+      brand_name: 'Adidas',
+      in_stock: true,
+    },
+  ]
+  const varianRows = [
+    { id: 'v1', product_id: 'p1', size: '42', color: 'Hitam', in_stock: true },
+    { id: 'v2', product_id: 'p1', size: '43', color: 'Putih', in_stock: false },
+    { id: 'v3', product_id: 'p-lain', size: '40', color: 'Biru', in_stock: true },
+  ]
+
+  it('memetakan kolom view dan mengelompokkan varian per produk', () => {
+    expect(petakanKatalog(produkRows, varianRows)).toEqual([
+      {
+        id: 'p1',
+        nama: 'Samba OG',
+        harga: 1500000,
+        kategori: 'Sneakers',
+        merek: 'Adidas',
+        gambar: null,
+        deskripsi: 'Klasik',
+        varian: [
+          { id: 'v1', ukuran: '42', warna: 'Hitam', tersedia: true },
+          { id: 'v2', ukuran: '43', warna: 'Putih', tersedia: false },
+        ],
+      },
+    ])
+  })
+
+  it('memberi daftar varian kosong untuk produk tanpa varian', () => {
+    expect(petakanKatalog(produkRows, [])[0].varian).toEqual([])
+  })
+
+  it('mengubah alamat gambar hanya jika ada', () => {
+    const ubah = vi.fn((nilai) => `publik/${nilai}`)
+    const hasil = petakanKatalog(
+      [{ ...produkRows[0], image_url: 'a.jpg' }, { ...produkRows[0], id: 'p2' }],
+      [],
+      ubah,
+    )
+    expect(hasil[0].gambar).toBe('publik/a.jpg')
+    expect(hasil[1].gambar).toBeNull()
+    expect(ubah).toHaveBeenCalledTimes(1)
   })
 })

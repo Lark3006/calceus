@@ -50,3 +50,23 @@ export function urutkanKatalog(produk, urutan = 'nama') {
   if (urutan === 'termahal') return salinan.sort((a, b) => b.harga - a.harga || nama(a, b))
   return salinan.sort(nama)
 }
+
+// Mengubah baris view katalog menjadi bentuk internal; varian dikelompokkan per produk
+export function petakanKatalog(produkRows, varianRows, ubahGambar = (nilai) => nilai) {
+  const perProduk = new Map()
+  for (const v of varianRows ?? []) {
+    const daftar = perProduk.get(v.product_id) ?? []
+    daftar.push({ id: v.id, ukuran: v.size, warna: v.color, tersedia: Boolean(v.in_stock) })
+    perProduk.set(v.product_id, daftar)
+  }
+  return (produkRows ?? []).map((p) => ({
+    id: p.id,
+    nama: p.product_name,
+    harga: Number(p.sale_price),
+    kategori: p.category_name ?? null,
+    merek: p.brand_name ?? null,
+    gambar: p.image_url ? ubahGambar(p.image_url) : null,
+    deskripsi: p.description ?? null,
+    varian: perProduk.get(p.id) ?? [],
+  }))
+}
