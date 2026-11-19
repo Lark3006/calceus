@@ -16,6 +16,13 @@ vi.mock('../lib/laporanApi', () => ({
   ambilTransaksiPeriode: vi.fn(),
 }))
 
+vi.mock('../components/GrafikPenjualan', async () => {
+  const React = await import('react')
+  return {
+    default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
+  }
+})
+
 const transaksi = {
   id: 't1',
   transaction_number: 'TRX-1',
@@ -97,12 +104,6 @@ describe('LaporanPage', () => {
     vi.mocked(ambilPenjualanHarian).mockResolvedValue([])
     vi.mocked(ambilProdukTerlaris).mockResolvedValue([])
     vi.mocked(ambilTransaksiPeriode).mockResolvedValue([])
-    vi.mock('../components/GrafikPenjualan', async () => {
-  const React = await import('react')
-  return {
-    default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
-  }
-})
     render(<LaporanPage />)
     expect(await screen.findByText('Belum ada penjualan.')).toBeTruthy()
     expect(screen.getByText('Belum ada transaksi pada periode ini.')).toBeTruthy()

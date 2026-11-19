@@ -16,6 +16,12 @@ vi.mock('../lib/dashboardApi', () => ({
   ambilTransaksiTerbaru: vi.fn(),
 }))
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
+vi.mock('../components/GrafikPenjualan', async () => {
+      const React = await import('react')
+      return {
+        default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
+      }
+    })
 
 const menipis = [
   {
@@ -59,12 +65,6 @@ describe('DashboardPage', () => {
         status: 'cancelled',
       },
     ])
-    vi.mock('../components/GrafikPenjualan', async () => {
-      const React = await import('react')
-      return {
-        default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
-      }
-    })
   })
 
   it('menampilkan keadaan memuat', () => {
