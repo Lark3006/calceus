@@ -59,6 +59,12 @@ describe('DashboardPage', () => {
         status: 'cancelled',
       },
     ])
+    vi.mock('../components/GrafikPenjualan', async () => {
+      const React = await import('react')
+      return {
+        default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
+      }
+    })
   })
 
   it('menampilkan keadaan memuat', () => {
@@ -111,5 +117,10 @@ describe('DashboardPage', () => {
 
     fireEvent.click(screen.getByText('Coba lagi'))
     expect((await screen.findByTestId('kartu-transaksi-hari-ini')).textContent).toBe('2')
+  })
+
+    it('menampilkan grafik penjualan per hari', async () => {
+    render(<DashboardPage />)
+    expect((await screen.findByTestId('grafik')).getAttribute('data-baris')).toBe('1')
   })
 })

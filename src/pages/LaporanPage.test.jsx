@@ -97,8 +97,19 @@ describe('LaporanPage', () => {
     vi.mocked(ambilPenjualanHarian).mockResolvedValue([])
     vi.mocked(ambilProdukTerlaris).mockResolvedValue([])
     vi.mocked(ambilTransaksiPeriode).mockResolvedValue([])
+    vi.mock('../components/GrafikPenjualan', async () => {
+  const React = await import('react')
+  return {
+    default: ({ data }) => React.createElement('div', { 'data-testid': 'grafik', 'data-baris': data.length }),
+  }
+})
     render(<LaporanPage />)
     expect(await screen.findByText('Belum ada penjualan.')).toBeTruthy()
     expect(screen.getByText('Belum ada transaksi pada periode ini.')).toBeTruthy()
+  })
+
+    it('menampilkan grafik penjualan per hari', async () => {
+    render(<LaporanPage />)
+    expect((await screen.findByTestId('grafik')).getAttribute('data-baris')).toBe('1')
   })
 })

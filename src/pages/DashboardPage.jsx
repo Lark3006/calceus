@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { ambilRingkasan, ambilPenjualanHarian, ambilProdukTerlaris } from '../lib/laporanApi'
 import { ambilStokMenipis, ambilTransaksiTerbaru } from '../lib/dashboardApi'
-import { formatHariPendek, geserHari, hariIniWib } from '../lib/laporan'
 import { labelMetode } from '../lib/kasir'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { pesanGalatDashboard } from '../lib/pesanGalat'
 import Kartu from '../components/KartuAngka'
+import { formatHariPendek, geserHari, hariIniWib, siapkanDataGrafik } from '../lib/laporan'
+import GrafikPenjualan from '../components/GrafikPenjualan'
 
 function DashboardPage() {
   const { profile } = useAuth()
@@ -109,6 +110,10 @@ function DashboardPage() {
           <section className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
             <h2 className="text-lg font-bold text-navy">Penjualan 7 hari terakhir</h2>
             <div className="mt-4 overflow-x-auto">
+              <h2 className="text-lg font-bold text-navy">Penjualan 7 hari terakhir</h2>
+              <div className="mt-4">
+                <GrafikPenjualan data={siapkanDataGrafik(data.harian)} />
+              </div>
               <table className="w-full min-w-[360px] text-left text-sm">
                 <caption className="sr-only">Pendapatan dan jumlah transaksi per hari</caption>
                 <thead className="border-b border-slate-200 text-xs uppercase text-muted">

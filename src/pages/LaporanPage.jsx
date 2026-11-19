@@ -5,11 +5,12 @@ import {
   ambilProdukTerlaris,
   ambilTransaksiPeriode,
 } from '../lib/laporanApi'
-import { RENTANG_CEPAT, formatHariPendek, rentangCepat, validasiRentang } from '../lib/laporan'
+import { RENTANG_CEPAT, formatHariPendek, rentangCepat, validasiRentang, siapkanDataGrafik } from '../lib/laporan'
 import { labelMetode } from '../lib/kasir'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { pesanGalatLaporan } from '../lib/pesanGalat'
 import KartuAngka from '../components/KartuAngka'
+import GrafikPenjualan from '../components/GrafikPenjualan'
 
 const KELAS_INPUT =
   'mt-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
@@ -164,6 +165,9 @@ function LaporanPage() {
 
           <section className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
             <h2 className="text-lg font-bold text-navy">Penjualan per hari</h2>
+            <div className="mt-4">
+              <GrafikPenjualan data={siapkanDataGrafik(data.harian)} />
+            </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[360px] text-left text-sm">
                 <caption className="sr-only">Pendapatan dan jumlah transaksi per hari</caption>
