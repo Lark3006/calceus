@@ -5,6 +5,7 @@ import AppShell from './components/AppShell'
 import { DAFTAR_MENU } from './lib/menu'
 
 const LoginPage = lazy(() => import('./pages/LoginPage'))
+const KatalogPage = lazy(() => import('./pages/KatalogPage'))
 const HalamanSementara = lazy(() => import('./pages/HalamanSementara'))
 const ProdukPage = lazy(() => import('./pages/ProdukPage'))
 const BarangMasukPage = lazy(() => import('./pages/BarangMasukPage'))
@@ -15,13 +16,13 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
-   '/produk': ProdukPage,
-   '/barang-masuk': BarangMasukPage,
-   '/stok': StokPage,
-   '/penjualan': PenjualanPage,
-   '/laporan': LaporanPage,
-    '/dashboard': DashboardPage,
-  }
+  '/produk': ProdukPage,
+  '/barang-masuk': BarangMasukPage,
+  '/stok': StokPage,
+  '/penjualan': PenjualanPage,
+  '/laporan': LaporanPage,
+  '/dashboard': DashboardPage,
+}
 
 function App() {
   return (
@@ -31,6 +32,14 @@ function App() {
         element={
           <Suspense fallback={null}>
             <LoginPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/katalog"
+        element={
+          <Suspense fallback={null}>
+            <KatalogPage />
           </Suspense>
         }
       />
