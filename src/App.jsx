@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
 import { DAFTAR_MENU } from './lib/menu'
@@ -11,6 +11,7 @@ const BarangMasukPage = lazy(() => import('./pages/BarangMasukPage'))
 const StokPage = lazy(() => import('./pages/StokPage'))
 const PenjualanPage = lazy(() => import('./pages/PenjualanPage'))
 const LaporanPage = lazy(() => import('./pages/LaporanPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
@@ -19,6 +20,7 @@ const HALAMAN_ASLI = {
    '/stok': StokPage,
    '/penjualan': PenjualanPage,
    '/laporan': LaporanPage,
+    '/dashboard': DashboardPage,
   }
 
 function App() {
@@ -34,6 +36,7 @@ function App() {
       />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
           {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => {
             const Halaman = HALAMAN_ASLI[menu.to]
             return (

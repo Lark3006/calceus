@@ -2,7 +2,7 @@ import { canAccess } from './access'
 
 // key = permission_key di database. key null = tersedia untuk semua pengguna aktif.
 export const DAFTAR_MENU = [
-  { key: 'dashboard', label: 'Dashboard', to: '/' },
+  { key: 'dashboard', label: 'Dashboard', to: '/dashboard' },
   { key: 'products', label: 'Data Produk', to: '/produk' },
   { key: 'inventory', label: 'Manajemen Stok', to: '/stok' },
   { key: 'goods_in', label: 'Barang Masuk', to: '/barang-masuk' },
