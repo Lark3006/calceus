@@ -1,55 +1,63 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import KartuProdukKatalog from './KartuProdukKatalog'
+﻿import { useEffect } from 'react'
+import { formatRupiah } from '../lib/format'
+import { urutkanVarian } from '../lib/katalog'
 
-const produk = {
-  id: '1',
-  nama: 'Samba OG',
-  merek: 'Adidas',
-  kategori: 'Sneakers',
-  harga: 1500000,
-  gambar: null,
-  varian: [
-    { id: 'a', ukuran: '42', warna: 'Hitam', tersedia: true },
-    { id: 'b', ukuran: '40', warna: 'Putih', tersedia: true },
-    { id: 'c', ukuran: '44', warna: 'Hitam', tersedia: false },
-  ],
+function DialogProdukKatalog({ produk, onTutup }) {
+  useEffect(() => {
+    const tangani = (event) => {
+      if (event.key === 'Escape') onTutup()
+    }
+    window.addEventListener('keydown', tangani)
+    return () => window.removeEventListener('keydown', tangani)
+  }, [onTutup])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="judul-produk-katalog"
+        className="mt-8 w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="judul-produk-katalog" className="text-xl font-bold text-navy">
+              {produk.nama}
+            </h2>
+            <p className="mt-1 text-lg font-semibold text-ink">{formatRupiah(produk.harga)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onTutup}
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-muted">
+              <tr>
+                <th className="py-2 pr-3 font-medium">Ukuran</th>
+                <th className="py-2 pr-3 font-medium">Warna</th>
+                <th className="py-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {urutkanVarian(produk.varian).map((varian) => (
+                <tr key={varian.id}>
+                  <td className="py-2 pr-3 text-ink">{varian.ukuran}</td>
+                  <td className="py-2 pr-3 text-ink">{varian.warna}</td>
+                  <td className="py-2 text-ink">{varian.tersedia ? 'Tersedia' : 'Habis'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
 }
 
-describe('KartuProdukKatalog', () => {
-  it('menampilkan nama, merek, kategori, dan harga', () => {
-    render(<KartuProdukKatalog produk={produk} onBuka={vi.fn()} />)
-    expect(screen.getByText('Samba OG')).toBeTruthy()
-    expect(screen.getByText('Adidas · Sneakers')).toBeTruthy()
-    expect(screen.getByText(/1\.500\.000/)).toBeTruthy()
-  })
-
-  it('menampilkan hanya ukuran yang tersedia', () => {
-    render(<KartuProdukKatalog produk={produk} onBuka={vi.fn()} />)
-    expect(screen.getByText('40')).toBeTruthy()
-    expect(screen.getByText('42')).toBeTruthy()
-    expect(screen.queryByText('44')).toBeNull()
-  })
-
-  it('menampilkan Stok habis jika tidak ada ukuran tersedia', () => {
-    const habis = { ...produk, varian: [{ id: 'c', ukuran: '44', warna: 'Hitam', tersedia: false }] }
-    render(<KartuProdukKatalog produk={habis} onBuka={vi.fn()} />)
-    expect(screen.getByText('Stok habis')).toBeTruthy()
-    expect(screen.queryByText('44')).toBeNull()
-  })
-
-  it('menampilkan pengganti jika tidak ada foto dan gambar jika ada', () => {
-    const { rerender } = render(<KartuProdukKatalog produk={produk} onBuka={vi.fn()} />)
-    expect(screen.getByText('Tanpa foto')).toBeTruthy()
-
-    rerender(<KartuProdukKatalog produk={{ ...produk, gambar: 'https://contoh.test/foto.jpg' }} onBuka={vi.fn()} />)
-    expect(screen.getByAltText('Samba OG')).toBeTruthy()
-  })
-
-  it('memanggil onBuka dengan produknya saat tombol detail diklik', () => {
-    const onBuka = vi.fn()
-    render(<KartuProdukKatalog produk={produk} onBuka={onBuka} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Lihat detail Samba OG' }))
-    expect(onBuka).toHaveBeenCalledWith(produk)
-  })
-})
+export default DialogProdukKatalog
