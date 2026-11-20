@@ -4,6 +4,9 @@ import { petakanKatalog } from './katalog'
 const BUCKET_GAMBAR = 'product-images'
 const UKURAN_HALAMAN = 1000
 const MAKS_HALAMAN = 10
+const KOLOM_PRODUK =
+  'id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock, created_at'
+const KOLOM_VARIAN = 'id, product_id, size, color, in_stock'
 
 // Alamat penuh dipakai apa adanya; selain itu dianggap path di bucket gambar yang publik
 function urlGambar(nilai) {
@@ -27,15 +30,31 @@ async function ambilSemuaBaris(buatKueri) {
 export async function ambilKatalog() {
   const [produk, varian] = await Promise.all([
     ambilSemuaBaris(() =>
-      supabase
-        .from('catalog_products')
-        .select('id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock')
-        .order('product_name')
-        .order('id'),
+      supabase.from('catalog_products').select(KOLOM_PRODUK).order('product_name').order('id'),
     ),
-    ambilSemuaBaris(() =>
-      supabase.from('catalog_variants').select('id, product_id, size, color, in_stock').order('id'),
-    ),
+    ambilSemuaBaris(() => supabase.from('catalog_variants').select(KOLOM_VARIAN).order('id')),
   ])
   return petakanKatalog(produk, varian, urlGambar)
+}
+
+// Detail satu produk aktif; null jika tidak ada (produk nonaktif tidak ada di view) atau id tidak valid
+export async function ambilDetailProduk(id) {
+  const { data: produk, error } = await supabase
+    .from('catalog_products')
+    .select(KOLOM_PRODUK)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) {
+    if (error.code === '22P02') return null
+    throw error
+  }
+  if (!produk) return null
+
+  const { data: varian, error: galatVarian } = await supabase
+    .from('catalog_variants')
+    .select(KOLOM_VARIAN)
+    .eq('product_id', id)
+    .order('id')
+  if (galatVarian) throw galatVarian
+  return petakanKatalog([produk], varian, urlGambar)[0]
 }

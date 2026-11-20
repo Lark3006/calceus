@@ -1,19 +1,39 @@
 const PEMBANDING = new Intl.Collator('id', { numeric: true, sensitivity: 'base' })
 
 export const URUTAN_KATALOG = [
-  { id: 'nama', label: 'Nama A–Z' },
-  { id: 'termurah', label: 'Harga terendah' },
-  { id: 'termahal', label: 'Harga tertinggi' },
+  { id: 'terbaru', label: 'Terbaru' },
+  { id: 'termurah', label: 'Harga Terendah' },
+  { id: 'termahal', label: 'Harga Tertinggi' },
+]
+
+// Batas bawah termasuk, batas atas tidak termasuk
+export const RENTANG_HARGA = [
+  { id: 'semua', label: 'Semua harga', min: 0, maks: Infinity },
+  { id: 'murah', label: 'Di bawah Rp 500.000', min: 0, maks: 500000 },
+  { id: 'menengah', label: 'Rp 500.000 – Rp 1.000.000', min: 500000, maks: 1000000 },
+  { id: 'atas', label: 'Rp 1.000.000 – Rp 1.500.000', min: 1000000, maks: 1500000 },
+  { id: 'premium', label: 'Rp 1.500.000 ke atas', min: 1500000, maks: Infinity },
 ]
 
 export function adaStok(produk) {
   return (produk.varian ?? []).some((v) => v.tersedia)
 }
 
-// Ukuran yang masih tersedia, tanpa duplikat, terurut secara numerik (9, 10, 42)
+// Ukuran yang masih tersedia pada satu produk, tanpa duplikat, terurut numerik (9, 10, 42)
 export function ringkasUkuran(varian) {
   const ukuran = [...new Set((varian ?? []).filter((v) => v.tersedia).map((v) => String(v.ukuran)))]
   return ukuran.sort(PEMBANDING.compare)
+}
+
+// Ukuran yang tersedia pada seluruh produk (untuk pilihan filter)
+export function daftarUkuran(produk) {
+  const ukuran = new Set()
+  for (const p of produk ?? []) {
+    for (const v of p.varian ?? []) {
+      if (v.tersedia) ukuran.add(String(v.ukuran))
+    }
+  }
+  return [...ukuran].sort(PEMBANDING.compare)
 }
 
 export function urutkanVarian(varian) {
@@ -24,7 +44,7 @@ export function urutkanVarian(varian) {
   )
 }
 
-// Nilai unik yang tidak kosong dari satu kolom (untuk pilihan kategori dan merek)
+// Nilai unik yang tidak kosong dari satu kolom (untuk pilihan kategori)
 export function daftarPilihan(produk, kunci) {
   const nilai = new Set()
   for (const p of produk ?? []) {
@@ -33,22 +53,25 @@ export function daftarPilihan(produk, kunci) {
   return [...nilai].sort(PEMBANDING.compare)
 }
 
-export function saringKatalog(produk, { kata = '', kategori = '', merek = '' } = {}) {
+export function saringKatalog(produk, { kata = '', kategori = '', ukuran = '', harga = 'semua' } = {}) {
   const kunci = kata.trim().toLowerCase()
+  const rentang = RENTANG_HARGA.find((r) => r.id === harga) ?? RENTANG_HARGA[0]
   return (produk ?? []).filter((p) => {
     if (kategori && p.kategori !== kategori) return false
-    if (merek && p.merek !== merek) return false
+    if (ukuran && !(p.varian ?? []).some((v) => v.tersedia && String(v.ukuran) === ukuran)) return false
+    if (p.harga < rentang.min || p.harga >= rentang.maks) return false
     if (!kunci) return true
     return `${p.nama} ${p.merek ?? ''}`.toLowerCase().includes(kunci)
   })
 }
 
-export function urutkanKatalog(produk, urutan = 'nama') {
+export function urutkanKatalog(produk, urutan = 'terbaru') {
   const salinan = [...(produk ?? [])]
   const nama = (a, b) => PEMBANDING.compare(a.nama, b.nama)
+  const waktu = (p) => (p.dibuat ? Date.parse(p.dibuat) : 0)
   if (urutan === 'termurah') return salinan.sort((a, b) => a.harga - b.harga || nama(a, b))
   if (urutan === 'termahal') return salinan.sort((a, b) => b.harga - a.harga || nama(a, b))
-  return salinan.sort(nama)
+  return salinan.sort((a, b) => waktu(b) - waktu(a) || nama(a, b))
 }
 
 // Mengubah baris view katalog menjadi bentuk internal; varian dikelompokkan per produk
@@ -67,6 +90,7 @@ export function petakanKatalog(produkRows, varianRows, ubahGambar = (nilai) => n
     merek: p.brand_name ?? null,
     gambar: p.image_url ? ubahGambar(p.image_url) : null,
     deskripsi: p.description ?? null,
+    dibuat: p.created_at ?? null,
     varian: perProduk.get(p.id) ?? [],
   }))
 }
