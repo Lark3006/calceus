@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { validasiFormProduk, siapkanPayloadProduk } from '../lib/validasiProduk'
-import { pesanGalatSimpan } from '../lib/pesanGalat'
+import { pesanGalatSimpan, pesanGalatFoto } from '../lib/pesanGalat'
+import FotoProdukField from './FotoProdukField'
+import { hapusFotoProduk, unggahFotoProduk } from '../lib/gambarApi'
 
 const KELAS_INPUT =
   'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
@@ -10,6 +12,7 @@ function PilihanDenganTambah({ id, label, objek, daftar, kolomNama, nilai, onUba
   const [namaBaru, setNamaBaru] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
   const [pesan, setPesan] = useState(null)
+ 
 
   async function simpanBaru() {
     const nama = namaBaru.trim()
@@ -100,6 +103,7 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
   const [galat, setGalat] = useState({})
   const [pesanUmum, setPesanUmum] = useState(null)
   const [menyimpan, setMenyimpan] = useState(false)
+  const [foto, setFoto] = useState({ berkas: null, hapus: false })
 
   useEffect(() => {
     const tangani = (event) => {
@@ -111,7 +115,7 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
 
   const ubah = (kolom) => (nilaiBaru) => setNilai((lama) => ({ ...lama, [kolom]: nilaiBaru }))
 
-  async function handleSubmit(event) {
+      async function handleSubmit(event) {
     event.preventDefault()
     setPesanUmum(null)
 
@@ -120,11 +124,35 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
     if (Object.keys(hasil).length > 0) return
 
     setMenyimpan(true)
+    const payload = siapkanPayloadProduk(nilai)
+
+    let urlBaru = null
+    if (foto.berkas) {
+      try {
+        urlBaru = await unggahFotoProduk(foto.berkas)
+      } catch (error) {
+        setPesanUmum(pesanGalatFoto(error))
+        setMenyimpan(false)
+        return
+      }
+      payload.image_url = urlBaru
+    } else if (foto.hapus) {
+      payload.image_url = null
+    }
+
     try {
-      await onSimpan(siapkanPayloadProduk(nilai))
+      await onSimpan(payload)
     } catch (error) {
+      // Produk gagal disimpan: foto yang baru diunggah dibersihkan agar tidak jadi berkas yatim
+      if (urlBaru) Promise.resolve(hapusFotoProduk(urlBaru)).catch(() => {})
       setPesanUmum(pesanGalatSimpan(error, 'produk'))
       setMenyimpan(false)
+      return
+    }
+
+    // Foto lama dibersihkan setelah produk berhasil disimpan; kegagalan di sini tidak mengganggu pengguna
+    if ((foto.berkas || foto.hapus) && produk?.image_url) {
+      Promise.resolve(hapusFotoProduk(produk.image_url)).catch(() => {})
     }
   }
 
@@ -141,6 +169,7 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
         </h2>
 
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+          <FotoProdukField urlSaatIni={produk?.image_url ?? null} nilai={foto} onUbah={setFoto} />
           <div>
             <label htmlFor="nama-produk" className="block text-sm font-medium text-ink">
               Nama produk
