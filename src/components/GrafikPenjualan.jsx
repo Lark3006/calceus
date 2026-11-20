@@ -16,7 +16,7 @@ function GrafikPenjualan({ data }) {
           <Tooltip formatter={(nilai) => [formatRupiah(nilai), 'Pendapatan']} />
           <Bar
             dataKey="pendapatan"
-            fill="var(--color-primary, #2563eb)"
+            fill="var(--color-primary, #356fa8)"
             radius={[4, 4, 0, 0]}
             isAnimationActive={false}
           />
