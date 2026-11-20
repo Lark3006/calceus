@@ -92,7 +92,7 @@ function DashboardPage() {
                   {data.menipis.map((r) => (
                     <li key={r.variant_id} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="text-ink">{`${r.product_name} — ${r.size} / ${r.color}`}</span>
-                      <span className="shrink-0 font-medium text-danger">
+                      <span className="shrink-0 font-medium text-warning">
                         {`stok ${r.stock_quantity} (minimum ${r.minimum_stock})`}
                       </span>
                     </li>
@@ -114,7 +114,7 @@ function DashboardPage() {
               <div className="mt-4">
                 <GrafikPenjualan data={siapkanDataGrafik(data.harian)} />
               </div>
-              <table className="w-full min-w-[360px] text-left text-sm">
+              <table className="w-full min-w-90 text-left text-sm">
                 <caption className="sr-only">Pendapatan dan jumlah transaksi per hari</caption>
                 <thead className="border-b border-slate-200 text-xs uppercase text-muted">
                   <tr>
@@ -158,7 +158,7 @@ function DashboardPage() {
               <p className="mt-4 text-sm text-muted">Belum ada transaksi.</p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-left text-sm">
+                <table className="w-full min-w-140 text-left text-sm">
                   <caption className="sr-only">Lima transaksi terbaru</caption>
                   <thead className="border-b border-slate-200 text-xs uppercase text-muted">
                     <tr>

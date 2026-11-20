@@ -2,12 +2,12 @@
 
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #172554;
-  --color-primary: #2563eb;
-  --color-primary-soft: #eff6ff;
-  --color-surface: #f8fafc;
+  --color-navy: #142b4a;
+  --color-primary: #356fa8;
+  --color-primary-soft: #eaf1f8;
+  --color-surface: #f5f7fa;
   --color-success: #16a34a;
-  --color-warning: #ea580c;
+  --color-warning: #b45309;
   --color-danger: #dc2626;
   --color-ink: #0f172a;
   --color-muted: #64748b;
