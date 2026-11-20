@@ -1,7 +1,13 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useState } from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import FormProduk from './FormProduk'
+import { hapusFotoProduk, unggahFotoProduk } from '../lib/gambarApi'
+
+vi.mock('../lib/gambarApi', () => ({
+  unggahFotoProduk: vi.fn(),
+  hapusFotoProduk: vi.fn().mockResolvedValue(undefined),
+}))
 
 const kategori = [{ id: 'k1', category_name: 'Sneakers' }]
 const merek = [{ id: 'm1', brand_name: 'Nike' }]
@@ -111,5 +117,65 @@ describe('FormProduk', () => {
     const { onBatal } = tampilkan()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onBatal).toHaveBeenCalled()
+  })
+})
+
+describe('FormProduk foto', () => {
+  const foto = new File(['x'], 'sepatu.png', { type: 'image/png' })
+  const produkAda = {
+    id: 'p1',
+    product_name: 'Samba',
+    category_id: 'k1',
+    brand_id: 'm1',
+    sale_price: '1500000.00',
+    description: null,
+    image_url: 'https://x/lama.webp',
+  }
+
+  beforeEach(() => {
+    URL.createObjectURL = vi.fn(() => 'blob:pratinjau')
+    URL.revokeObjectURL = vi.fn()
+    vi.mocked(unggahFotoProduk).mockReset()
+    vi.mocked(hapusFotoProduk).mockReset()
+    vi.mocked(hapusFotoProduk).mockResolvedValue(undefined)
+  })
+
+  it('mengunggah foto baru lalu menyertakan alamatnya saat menyimpan', async () => {
+    vi.mocked(unggahFotoProduk).mockResolvedValue('https://x/baru.webp')
+    const { onSimpan } = tampilkan()
+    isiValid()
+    fireEvent.change(screen.getByLabelText('Pilih foto'), { target: { files: [foto] } })
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
+    expect(unggahFotoProduk).toHaveBeenCalledWith(foto)
+    expect(onSimpan).toHaveBeenCalledWith(expect.objectContaining({ image_url: 'https://x/baru.webp' }))
+  })
+
+  it('menghapus foto yang baru diunggah jika penyimpanan produk gagal', async () => {
+    vi.mocked(unggahFotoProduk).mockResolvedValue('https://x/baru.webp')
+    tampilkan({ onSimpan: vi.fn().mockRejectedValue({ code: '42501' }) })
+    isiValid()
+    fireEvent.change(screen.getByLabelText('Pilih foto'), { target: { files: [foto] } })
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(hapusFotoProduk).toHaveBeenCalledWith('https://x/baru.webp'))
+  })
+
+  it('menampilkan pesan foto dan tidak menyimpan produk jika unggah gagal', async () => {
+    vi.mocked(unggahFotoProduk).mockRejectedValue({ statusCode: '413' })
+    const { onSimpan } = tampilkan()
+    isiValid()
+    fireEvent.change(screen.getByLabelText('Pilih foto'), { target: { files: [foto] } })
+    fireEvent.click(screen.getByText('Simpan'))
+    expect(await screen.findByText('Ukuran foto melebihi batas 2 MB.')).toBeTruthy()
+    expect(onSimpan).not.toHaveBeenCalled()
+  })
+
+  it('menghapus foto lama setelah produk berhasil diperbarui dengan foto baru', async () => {
+    vi.mocked(unggahFotoProduk).mockResolvedValue('https://x/baru.webp')
+    const { onSimpan } = tampilkan({ produk: produkAda })
+    fireEvent.change(screen.getByLabelText('Ganti foto'), { target: { files: [foto] } })
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(hapusFotoProduk).toHaveBeenCalledWith('https://x/lama.webp'))
   })
 })
