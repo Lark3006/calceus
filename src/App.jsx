@@ -13,6 +13,7 @@ const StokPage = lazy(() => import('./pages/StokPage'))
 const PenjualanPage = lazy(() => import('./pages/PenjualanPage'))
 const LaporanPage = lazy(() => import('./pages/LaporanPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const PenggunaPage = lazy(() => import('./pages/PenggunaPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
@@ -22,6 +23,7 @@ const HALAMAN_ASLI = {
   '/penjualan': PenjualanPage,
   '/laporan': LaporanPage,
   '/dashboard': DashboardPage,
+  '/pengguna': PenggunaPage,
 }
 
 function App() {

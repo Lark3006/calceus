@@ -10,6 +10,7 @@ import {
   pesanGalatLaporan,
   pesanGalatDashboard,
   pesanGalatKatalog,
+  pesanGalatPengguna,
  } from './pesanGalat'
 
 describe('pesanGalatSimpan', () => {
@@ -184,6 +185,40 @@ describe('pesanGalatKatalog', () => {
 
   it('pesan umum untuk galat lain', () => {
     expect(pesanGalatKatalog({ code: 'XX000' })).toBe('Gagal memuat katalog. Coba lagi beberapa saat.')
+  })
+})
+
+describe('pesanGalatPengguna', () => {
+  it('menampilkan pesan validasi dari database apa adanya', () => {
+    expect(pesanGalatPengguna({ code: '22023', message: 'Izin pengguna hanya untuk Owner' })).toBe(
+      'Izin pengguna hanya untuk Owner',
+    )
+  })
+
+  it('menampilkan pesan dari fungsi pembuat akun untuk status 400 dan 409', () => {
+    expect(pesanGalatPengguna({ status: 409, message: 'Email sudah terdaftar.' })).toBe('Email sudah terdaftar.')
+    expect(pesanGalatPengguna({ status: 400, message: 'Password minimal 8 karakter.' })).toBe(
+      'Password minimal 8 karakter.',
+    )
+  })
+
+  it('pesan khusus Owner untuk 42501 dan status 401 atau 403', () => {
+    expect(pesanGalatPengguna({ code: '42501' })).toMatch(/hanya owner/i)
+    expect(pesanGalatPengguna({ status: 403, message: 'Forbidden' })).toMatch(/hanya owner/i)
+  })
+
+  it('pesan tidak ditemukan untuk P0002', () => {
+    expect(pesanGalatPengguna({ code: 'P0002' })).toMatch(/tidak ditemukan/i)
+  })
+
+  it('pesan koneksi untuk galat jaringan', () => {
+    expect(pesanGalatPengguna({ name: 'TypeError' })).toMatch(/tidak dapat terhubung/i)
+  })
+
+  it('pesan umum untuk galat lain, termasuk status 500', () => {
+    expect(pesanGalatPengguna({ status: 500, message: 'internal' })).toBe(
+      'Gagal memproses permintaan. Coba lagi beberapa saat.',
+    )
   })
 })
 })

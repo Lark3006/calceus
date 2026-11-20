@@ -106,3 +106,18 @@ export function pesanGalatKatalog(error) {
   }
   return 'Gagal memuat katalog. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatPengguna(error) {
+  if (!error) return null
+  if ((error.code === '22023' || error.status === 400 || error.status === 409) && error.message) {
+    return error.message
+  }
+  if (error.code === '42501' || error.status === 401 || error.status === 403) {
+    return 'Hanya Owner yang boleh mengelola pegawai.'
+  }
+  if (error.code === 'P0002') return 'Pegawai tidak ditemukan. Muat ulang halaman lalu coba lagi.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal memproses permintaan. Coba lagi beberapa saat.'
+}
