@@ -121,3 +121,16 @@ export function pesanGalatPengguna(error) {
   }
   return 'Gagal memproses permintaan. Coba lagi beberapa saat.'
 }
+
+export function pesanGalatFoto(error) {
+  if (!error) return null
+  if (error.name === 'GalatFoto' && error.message) return error.message
+  const status = Number(error.statusCode ?? error.status)
+  if (status === 413) return 'Ukuran foto melebihi batas 2 MB.'
+  if (status === 415) return 'Format foto harus JPEG, PNG, atau WebP.'
+  if (status === 401 || status === 403) return 'Anda tidak memiliki izin mengunggah foto produk.'
+  if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'
+  }
+  return 'Gagal mengunggah foto. Coba lagi beberapa saat.'
+}

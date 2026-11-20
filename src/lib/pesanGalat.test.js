@@ -11,7 +11,9 @@ import {
   pesanGalatDashboard,
   pesanGalatKatalog,
   pesanGalatPengguna,
+  pesanGalatFoto,
  } from './pesanGalat'
+ import { buatGalatFoto } from './gambarProduk'
 
 describe('pesanGalatSimpan', () => {
   it('mengembalikan null jika tidak ada galat', () => {
@@ -219,6 +221,31 @@ describe('pesanGalatPengguna', () => {
     expect(pesanGalatPengguna({ status: 500, message: 'internal' })).toBe(
       'Gagal memproses permintaan. Coba lagi beberapa saat.',
     )
+  })
+})
+
+describe('pesanGalatFoto', () => {
+  it('menampilkan pesan galat foto buatan sendiri apa adanya', () => {
+    expect(pesanGalatFoto(buatGalatFoto('Foto tidak dapat dibaca. Coba berkas lain.'))).toBe(
+      'Foto tidak dapat dibaca. Coba berkas lain.',
+    )
+  })
+
+  it('pesan ukuran untuk status 413', () => {
+    expect(pesanGalatFoto({ statusCode: '413' })).toBe('Ukuran foto melebihi batas 2 MB.')
+  })
+
+  it('pesan format untuk status 415', () => {
+    expect(pesanGalatFoto({ status: 415 })).toMatch(/JPEG, PNG, atau WebP/)
+  })
+
+  it('pesan izin untuk status 401 dan 403', () => {
+    expect(pesanGalatFoto({ statusCode: '403' })).toMatch(/tidak memiliki izin/i)
+    expect(pesanGalatFoto({ status: 401 })).toMatch(/tidak memiliki izin/i)
+  })
+
+  it('pesan umum untuk galat lain', () => {
+    expect(pesanGalatFoto({ statusCode: '500' })).toBe('Gagal mengunggah foto. Coba lagi beberapa saat.')
   })
 })
 })
