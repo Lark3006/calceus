@@ -1,30 +1,39 @@
 import { useState } from 'react'
+import { kurangiGerak } from '../lib/gerak'
 
-function kurangiGerak() {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false
-}
-
-function VideoHero({ video, poster }) {
+// Poster selalu tampil sebagai dasar; video memudar masuk di atasnya setelah siap diputar
+function VideoHero({ video, poster, alt = '' }) {
   const [hemat] = useState(kurangiGerak)
+  const [siap, setSiap] = useState(false)
+  const [posterGagal, setPosterGagal] = useState(false)
 
-  if (!video || hemat) {
-    return poster ? <img src={poster} alt="" className="h-full w-full object-cover" /> : null
-  }
   return (
-    <video
-      className="h-full w-full object-cover"
-      src={video}
-      poster={poster}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-hidden="true"
-      tabIndex={-1}
-    />
+    <div className="relative h-full w-full bg-navy">
+      {poster && !posterGagal && (
+        <img
+          src={poster}
+          alt={alt}
+          onError={() => setPosterGagal(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {video && !hemat && (
+        <video
+          src={video}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
+          onCanPlay={() => setSiap(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            siap ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </div>
   )
 }
 
