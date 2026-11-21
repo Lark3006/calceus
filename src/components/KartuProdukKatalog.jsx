@@ -16,7 +16,7 @@ function KartuProdukKatalog({ produk }) {
       data-testid="kartu-produk"
       className="group block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface">
+      <div className="relative aspect-4/3 overflow-hidden bg-surface">
         {produk.gambar ? (
           <img
             src={produk.gambar}

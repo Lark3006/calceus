@@ -76,7 +76,7 @@ function KatalogPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-br from-navy to-primary text-white">
+      <section className="bg-linear-to-br from-navy to-primary text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
           <h1 className="text-3xl font-bold sm:text-4xl">Katalog</h1>
           <p className="mt-2 max-w-xl text-primary-soft">
@@ -93,7 +93,7 @@ function KatalogPage() {
             </p>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-3" aria-hidden="true">
               {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-surface motion-reduce:animate-none" />
+                <div key={i} className="aspect-4/5 animate-pulse rounded-2xl bg-surface motion-reduce:animate-none" />
               ))}
             </div>
           </div>
