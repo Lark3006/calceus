@@ -16,7 +16,7 @@ function LoginPage() {
   const [mengirim, setMengirim] = useState(false)
 
   if (!sedangMemuat && session && profile?.is_active) {
-    return <Navigate to="/" replace />
+    return <Navigate to="/dashboard" replace />
   }
 
   const akunBermasalah = !sedangMemuat && session && !profile?.is_active

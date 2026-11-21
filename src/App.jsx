@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Routes, Route } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
 import { DAFTAR_MENU } from './lib/menu'
@@ -16,6 +16,9 @@ const LaporanPage = lazy(() => import('./pages/LaporanPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const PenggunaPage = lazy(() => import('./pages/PenggunaPage'))
 const DetailProdukPage = lazy(() => import('./pages/DetailProdukPage'))
+const BerandaPage = lazy(() => import('./pages/BerandaPage'))
+const TentangKamiPage = lazy(() => import('./pages/TentangKamiPage'))
+const KontakPage = lazy(() => import('./pages/KontakPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
@@ -59,7 +62,7 @@ function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
+
           {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => {
             const Halaman = HALAMAN_ASLI[menu.to]
             return (
@@ -74,6 +77,30 @@ function App() {
           <Route path="/pengaturan" element={<HalamanSementara judul="Pengaturan" />} />
         </Route>
       </Route>
+        <Route
+          index
+          element={
+            <Suspense fallback={null}>
+              <BerandaPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/tentang-kami"
+          element={
+            <Suspense fallback={null}>
+              <TentangKamiPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/kontak"
+          element={
+            <Suspense fallback={null}>
+              <KontakPage />
+            </Suspense>
+          }
+        />
     </Routes>
   )
 }
