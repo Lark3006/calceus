@@ -22,3 +22,78 @@ body {
   background-color: var(--color-surface);
   color: var(--color-ink);
 }
+
+/* Hero: video menyatu ke area teks lewat gradasi (bawah di layar kecil, kiri di layar lebar) */
+.hero-media {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+.hero-blur {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 45%, #000 100%);
+}
+.brand-media {
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .hero-media {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 16%, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 16%, #000 38%);
+  }
+  .hero-blur {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+  }
+  .brand-media {
+    -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 62%, transparent 100%);
+  }
+}
+
+/* Teks hero muncul pelan saat halaman dibuka */
+@keyframes naik-pelan {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.naik-pelan {
+  animation: naik-pelan 0.8s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .naik-pelan {
+    animation: none;
+  }
+}
+
+/* Mode gelap halaman pengunjung.
+   Warna dibalik lewat variabel tema, jadi class Tailwind di komponen tidak perlu diubah satu per satu.
+   Hanya berlaku di dalam LayoutPublik, dashboard tidak ikut berubah. */
+.tema-gelap {
+  color-scheme: dark;
+  --color-white: #0b1422;
+  --color-navy: #e6eef8;
+  --color-primary: #7fb0e0;
+  --color-primary-soft: #15243a;
+  --color-surface: #111d2f;
+  --color-ink: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-slate-200: #22324a;
+  --color-slate-300: #2e4060;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #a8b5c7;
+  --color-emerald-700: #34d399;
+}
+
+/* Bagian yang memang sudah gelap (footer, header biru, kartu kategori) tetap memakai warna aslinya */
+.tema-gelap .tetap-asli {
+  --color-white: #ffffff;
+  --color-navy: #142b4a;
+  --color-primary: #356fa8;
+  --color-primary-soft: #eaf1f8;
+}

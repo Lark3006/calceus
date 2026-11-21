@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { ambilKatalog } from '../lib/katalogApi'
 import {
   RENTANG_HARGA,
@@ -67,6 +67,14 @@ function KatalogPage() {
   )
   const adaFilter = kata.trim() !== '' || kategoriAktif !== '' || ukuranAktif !== '' || harga !== 'semua'
 
+  const labelHarga = RENTANG_HARGA.find((r) => r.id === harga)?.label
+  const filterAktif = [
+    kata.trim() && { id: 'kata', label: `“${kata.trim()}”`, hapus: () => setKata('') },
+    kategoriAktif && { id: 'kategori', label: kategoriAktif, hapus: () => setKategori('') },
+    ukuranAktif && { id: 'ukuran', label: `Ukuran ${ukuranAktif}`, hapus: () => setUkuran('') },
+    harga !== 'semua' && { id: 'harga', label: labelHarga, hapus: () => setHarga('semua') },
+  ].filter(Boolean)
+
   function resetFilter() {
     setKata('')
     setKategori('')
@@ -76,7 +84,7 @@ function KatalogPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-br from-navy to-primary text-white">
+      <section className="tetap-asli bg-gradient-to-br from-navy to-primary text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
           <h1 className="text-3xl font-bold sm:text-4xl">Katalog</h1>
           <p className="mt-2 max-w-xl text-primary-soft">
@@ -169,6 +177,24 @@ function KatalogPage() {
                 ))}
               </Pilihan>
             </div>
+
+            {filterAktif.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Filter aktif">
+                <span className="text-sm text-muted">Filter aktif:</span>
+                {filterAktif.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={f.hapus}
+                    aria-label={`Hapus filter ${f.label}`}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-navy hover:bg-primary hover:text-white"
+                  >
+                    {f.label}
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="mt-4 flex items-center justify-between">
               <p role="status" className="text-sm text-muted">{`${tampil.length} produk`}</p>

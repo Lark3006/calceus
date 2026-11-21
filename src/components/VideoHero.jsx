@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { kurangiGerak } from '../lib/gerak'
 
 // Poster selalu tampil sebagai dasar; video memudar masuk di atasnya setelah siap diputar
-function VideoHero({ video, poster, alt = '' }) {
+function VideoHero({ video, poster, alt = '', kelas = 'bg-navy' }) {
   const [hemat] = useState(kurangiGerak)
   const [siap, setSiap] = useState(false)
   const [posterGagal, setPosterGagal] = useState(false)
 
   return (
-    <div className="relative h-full w-full bg-navy">
+    <div className={`relative h-full w-full ${kelas}`}>
       {poster && !posterGagal && (
         <img
           src={poster}

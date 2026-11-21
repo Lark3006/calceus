@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { ImageOff } from 'lucide-react'
 import { formatRupiah } from '../lib/format'
 import { adaStok, ringkasUkuran } from '../lib/katalog'
 
@@ -25,7 +26,10 @@ function KartuProdukKatalog({ produk }) {
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm text-slate-600">Tanpa foto</div>
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-sm text-slate-500">
+            <ImageOff size={22} aria-hidden="true" />
+            <span>Tanpa foto</span>
+          </div>
         )}
         {!tersedia && (
           <span className="absolute left-3 top-3 rounded-full bg-navy px-2.5 py-0.5 text-xs font-medium text-white">

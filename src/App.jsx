@@ -42,46 +42,29 @@ function App() {
           </Suspense>
         }
       />
-    <Route element={<LayoutPublik />}>
-      <Route
-        path="/katalog"
-        element={
-          <Suspense fallback={null}>
-            <KatalogPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/katalog/:id"
-        element={
-          <Suspense fallback={null}>
-            <DetailProdukPage />
-          </Suspense>
-        }
-      />
-      </Route>
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
-
-          {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => {
-            const Halaman = HALAMAN_ASLI[menu.to]
-            return (
-              <Route key={menu.to} element={<ProtectedRoute menuKey={menu.key} />}>
-                <Route
-                  path={menu.to}
-                  element={Halaman ? <Halaman /> : <HalamanSementara judul={menu.label} />}
-                />
-              </Route>
-            )
-          })}
-          <Route path="/pengaturan" element={<HalamanSementara judul="Pengaturan" />} />
-        </Route>
-      </Route>
+      {/* Semua halaman pengunjung memakai navbar dan footer yang sama */}
+      <Route element={<LayoutPublik />}>
         <Route
           index
           element={
             <Suspense fallback={null}>
               <BerandaPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/katalog"
+          element={
+            <Suspense fallback={null}>
+              <KatalogPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/katalog/:id"
+          element={
+            <Suspense fallback={null}>
+              <DetailProdukPage />
             </Suspense>
           }
         />
@@ -101,6 +84,23 @@ function App() {
             </Suspense>
           }
         />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          {DAFTAR_MENU.filter((menu) => menu.key !== null).map((menu) => {
+            const Halaman = HALAMAN_ASLI[menu.to]
+            return (
+              <Route key={menu.to} element={<ProtectedRoute menuKey={menu.key} />}>
+                <Route
+                  path={menu.to}
+                  element={Halaman ? <Halaman /> : <HalamanSementara judul={menu.label} />}
+                />
+              </Route>
+            )
+          })}
+          <Route path="/pengaturan" element={<HalamanSementara judul="Pengaturan" />} />
+        </Route>
+      </Route>
     </Routes>
   )
 }

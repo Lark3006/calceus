@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderAsli, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import KontakPage from './KontakPage'
 
 const { TOKO, reset } = vi.hoisted(() => {
@@ -15,6 +16,8 @@ const { TOKO, reset } = vi.hoisted(() => {
 })
 
 vi.mock('../config/toko', () => ({ TOKO }))
+
+const render = (ui) => renderAsli(<MemoryRouter>{ui}</MemoryRouter>)
 
 describe('KontakPage', () => {
   beforeEach(() => {

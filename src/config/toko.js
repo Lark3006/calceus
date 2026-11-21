@@ -8,32 +8,54 @@ export const TOKO = {
   jamBuka: '',
   // Contoh: { nama: 'Instagram', url: 'https://www.instagram.com/akunmu' }
   mediaSosial: [],
-    hero: {
-    // Gambar (dan video) desain yang sudah memuat teks. Teks di bawah dipakai untuk layar kecil dan pembaca layar.
-    gambar: '/media/hero-poster.png',
-    // Kosongkan ('') jika videonya tidak memuat teks yang sama dengan gambar
-    video: '/media/hero.mp4',
-    alt: 'Calceus. Every step has a story. Step into greater possibilities with CALCEUS, where style meets performance.',
-    eyebrow: 'MORE THAN JUST FOOTWEAR.',
-    judul: 'EVERY STEP HAS A STORY.',
+
+  hero: {
+    // Video tampil di sisi kanan dan menyatu ke teks lewat gradasi. Poster dipakai sebelum video siap.
+    video: '/media/hero-bersih.mp4',
+    poster: '/media/hero-poster.jpg',
+    eyebrow: 'Koleksi Terbaru',
+    judul: 'Every step',
+    judulAksen: 'has a story.',
     subjudul: 'Step into greater possibilities with CALCEUS, where style meets performance.',
     tombol: 'Jelajahi Koleksi',
-    // Posisi tombol yang tergambar di dalam gambar, dalam persen dari lebar dan tinggi gambar
-    tombolArea: { kiri: 6.2, atas: 71.2, lebar: 20.9, tinggi: 7.7 },
   },
-  // 'kategori' harus sama persis dengan nama kategori di database
+
+  // Kosongkan agar kategori diambil otomatis dari produk di database (foto = foto produk pertama).
+  // Isi manual jika ingin foto khusus. 'kategori' harus sama persis dengan nama kategori di database.
   // Contoh: { nama: 'Casual Sneakers', kategori: 'Sneakers', foto: '/media/kategori-1.jpg' }
   kategori: [],
+
   brandStory: {
-    gambar: '/media/brand-story.png',
-    alt: 'Brand story Calceus. More than just footwear. At Calceus, we believe footwear is more than just a necessity, it is a statement of who you are.',
-    judul: 'MORE THAN JUST FOOTWEAR.',
+    // Foto bersih tanpa teks; teks ditulis di bawah agar tajam dan bisa dibaca mesin pencari
+    gambar: '/media/brand-story-foto.jpg',
+    alt: 'Pria berjalan menaiki tangga beton dengan sepatu sneakers abu-abu',
+    label: 'Brand Story',
+    judul: 'More than just',
+    judulAksen: 'footwear.',
     paragraf: [
       'At Calceus, we believe footwear is more than just a necessity. It is a statement of who you are.',
       'Designed for modern life, crafted for lasting comfort, Calceus accompanies every step of your journey, from daily moves to greater pursuits.',
     ],
-    tombol: 'Pelajari lebih lanjut',
-    // Posisi tulisan "Discover our story" yang tergambar di dalam gambar (persen)
-    tautanArea: { kiri: 56, atas: 76.5, lebar: 19, tinggi: 7 },
+    tombol: 'Discover Our Story',
+  },
+
+  // Isi halaman Tentang Kami. Silakan ganti teksnya sesuai cerita toko yang sebenarnya.
+  tentangKami: {
+    pengantar:
+      'Calceus adalah toko sepatu yang memilih setiap pasang dengan satu pertanyaan sederhana: apakah sepatu ini enak dipakai seharian dan tetap terlihat baik?',
+    cerita: [
+      'Nama Calceus berasal dari bahasa Latin yang berarti sepatu. Kami memakainya sebagai pengingat bahwa sepasang sepatu yang baik itu sederhana: pas di kaki, nyaman dipakai, dan cocok dengan gaya pemakainya.',
+      'Dari sneakers untuk aktivitas harian sampai sepatu formal untuk momen penting, koleksi kami dipilih agar kamu bisa menemukan sepasang yang pas tanpa harus berkeliling ke banyak tempat. Lihat katalognya di sini, cek ukuran yang tersedia, lalu coba langsung di toko.',
+    ],
+    nilai: [
+      { judul: 'Nyaman', isi: 'Kenyamanan dipakai seharian jadi pertimbangan pertama setiap koleksi.' },
+      { judul: 'Berkarakter', isi: 'Desain yang bersih dan modern, mudah dipadukan dengan gaya apa pun.' },
+      { judul: 'Jujur', isi: 'Ukuran dan stok yang tampil di website sama dengan yang ada di toko.' },
+    ],
+    // Foto lifestyle (sepatu dalam aktivitas sehari-hari)
+    galeri: [
+      { src: '/media/lifestyle-1.jpg', alt: 'Berjalan di jembatan kota dengan sneakers hitam putih' },
+      { src: '/media/lifestyle-2.jpg', alt: 'Close-up sneakers hitam putih di jalan yang basah' },
+    ],
   },
 }

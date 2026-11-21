@@ -80,3 +80,18 @@ describe('LayoutPublik', () => {
     expect(screen.getByRole('button', { name: 'Tutup menu' }).getAttribute('aria-expanded')).toBe('true')
   })
 })
+
+  it('mengganti mode gelap dan terang lalu mengingat pilihannya', () => {
+    localStorage.clear()
+    const { container } = tampilkan()
+    const akar = container.firstChild
+    expect(akar.className).not.toContain('tema-gelap')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ganti ke mode gelap' })[0])
+    expect(akar.className).toContain('tema-gelap')
+    expect(localStorage.getItem('calceus-tema')).toBe('gelap')
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ganti ke mode terang' })[0])
+    expect(akar.className).not.toContain('tema-gelap')
+    expect(localStorage.getItem('calceus-tema')).toBe('terang')
+  })

@@ -95,3 +95,18 @@ export function petakanKatalog(produkRows, varianRows, ubahGambar = (nilai) => n
     varian: perProduk.get(p.id) ?? [],
   }))
 }
+
+// Kategori dari database: satu kartu per kategori, fotonya diambil dari produk pertama yang punya foto
+export function kategoriDariProduk(produk) {
+  const peta = new Map()
+  for (const p of produk ?? []) {
+    if (!p.kategori) continue
+    const ada = peta.get(p.kategori)
+    if (!ada) peta.set(p.kategori, { nama: p.kategori, kategori: p.kategori, foto: p.gambar ?? null, jumlah: 1 })
+    else {
+      ada.jumlah += 1
+      if (!ada.foto && p.gambar) ada.foto = p.gambar
+    }
+  }
+  return [...peta.values()].sort((a, b) => b.jumlah - a.jumlah).slice(0, 4)
+}
