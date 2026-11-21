@@ -91,6 +91,7 @@ export function petakanKatalog(produkRows, varianRows, ubahGambar = (nilai) => n
     gambar: p.image_url ? ubahGambar(p.image_url) : null,
     deskripsi: p.description ?? null,
     dibuat: p.created_at ?? null,
+    diunggulkan: p.featured_at ?? null,
     varian: perProduk.get(p.id) ?? [],
   }))
 }

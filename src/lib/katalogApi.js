@@ -5,7 +5,7 @@ const BUCKET_GAMBAR = 'product-images'
 const UKURAN_HALAMAN = 1000
 const MAKS_HALAMAN = 10
 const KOLOM_PRODUK =
-  'id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock, created_at'
+  'id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock, created_at, featuredat'
 const KOLOM_VARIAN = 'id, product_id, size, color, in_stock'
 
 // Alamat penuh dipakai apa adanya; selain itu dianggap path di bucket gambar yang publik
@@ -57,4 +57,16 @@ export async function ambilDetailProduk(id) {
     .order('id')
   if (galatVarian) throw galatVarian
   return petakanKatalog([produk], varian, urlGambar)[0]
+}
+
+// Produk unggulan pilihan Owner; yang paling baru ditandai tampil pertama
+export async function ambilUnggulan(batas = 4) {
+  const { data, error } = await supabase
+    .from('catalog_products')
+    .select(KOLOM_PRODUK)
+    .not('featured_at', 'is', null)
+    .order('featured_at', { ascending: false })
+    .limit(batas)
+  if (error) throw error
+  return petakanKatalog(data, [], urlGambar)
 }

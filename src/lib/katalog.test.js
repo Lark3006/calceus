@@ -164,6 +164,7 @@ describe('petakanKatalog', () => {
         gambar: null,
         deskripsi: 'Klasik',
         dibuat: '2026-11-10T00:00:00Z',
+        diunggulkan: null,
         varian: [
           { id: 'v1', ukuran: '42', warna: 'Hitam', tersedia: true },
           { id: 'v2', ukuran: '43', warna: 'Putih', tersedia: false },

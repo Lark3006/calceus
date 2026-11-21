@@ -1,7 +1,7 @@
 import { supabase } from './supabaseClient'
 
 const KOLOM_DAFTAR =
-  'id, product_name, description, sale_price, image_url, is_active, category_id, brand_id, categories ( category_name ), brands ( brand_name ), product_variants ( id, stock_quantity, minimum_stock )'
+  'id, product_name, description, sale_price, image_url, is_active, category_id, brand_id, categories ( category_name ), brands ( brand_name ), product_variants ( id, stock_quantity, minimum_stock ), featured_at'
 
 function pastikanTerubah(data) {
   if (!data || data.length === 0) {

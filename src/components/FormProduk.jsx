@@ -104,6 +104,7 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
   const [pesanUmum, setPesanUmum] = useState(null)
   const [menyimpan, setMenyimpan] = useState(false)
   const [foto, setFoto] = useState({ berkas: null, hapus: false })
+  const [unggulan, setUnggulan] = useState(Boolean(produk?.featured_at))
 
   useEffect(() => {
     const tangani = (event) => {
@@ -125,6 +126,9 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
 
     setMenyimpan(true)
     const payload = siapkanPayloadProduk(nilai)
+      if (unggulan !== Boolean(produk?.featured_at)) {
+        payload.featured_at = unggulan ? new Date().toISOString() : null
+      }
 
     let urlBaru = null
     if (foto.berkas) {
@@ -239,6 +243,21 @@ function FormProduk({ produk, kategori, merek, onSimpan, onBatal, onBuatKategori
             />
             {galat.description && <p className="mt-1 text-sm text-danger">{galat.description}</p>}
           </div>
+
+          <label className="flex items-start gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={unggulan}
+              onChange={(e) => setUnggulan(e.target.checked)}
+              className="mt-0.5 h-4 w-4"
+            />
+            <span>
+              Tampilkan sebagai produk unggulan
+              <span className="block text-xs text-muted">
+                Maksimal 4 produk tampil di Beranda. Yang terakhir ditandai tampil paling besar.
+              </span>
+            </span>
+          </label>
 
           {pesanUmum && (
             <p role="alert" className="text-sm text-danger">
