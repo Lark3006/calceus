@@ -5,7 +5,7 @@ import TentangKamiPage from './TentangKamiPage'
 const { TOKO, reset } = vi.hoisted(() => {
   const dasar = () => ({
     alamat: 'Jl. Uji No. 1',
-    brandStory: { judul: 'Cerita Uji', paragraf: ['Paragraf satu uji.', 'Paragraf dua uji.'], foto: '/media/bs.jpg' },
+    brandStory: { judul: 'Cerita Uji', paragraf: ['Paragraf satu uji.', 'Paragraf dua uji.'], gambar: '/media/bs.png', alt: 'Cerita Uji' },
   })
   const TOKO = dasar()
   return { TOKO, reset: () => Object.assign(TOKO, dasar()) }

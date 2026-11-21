@@ -10,8 +10,8 @@ function TentangKamiPage() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="text-3xl font-bold text-navy">Tentang Kami</h1>
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
-        {brandStory.foto && (
-          <img src={brandStory.foto} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+        {brandStory.gambar && (
+          <img src={brandStory.gambar} alt={brandStory.alt} className="aspect-[4/5] w-full rounded-2xl object-left" />
         )}
         <div>
           <h2 className="text-2xl font-extrabold text-navy">{brandStory.judul}</h2>

@@ -1,14 +1,30 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import BerandaPage from './BerandaPage'
 import { ambilUnggulan } from '../lib/katalogApi'
 
 const { TOKO, reset } = vi.hoisted(() => {
   const dasar = () => ({
-    hero: { eyebrow: 'Eyebrow uji', judul: 'Judul Uji', tombol: 'Tombol Uji', video: '/media/hero.mp4', poster: '/media/p.jpg' },
+    hero: {
+      gambar: '/media/h.png',
+      video: '',
+      alt: 'Alt hero uji',
+      eyebrow: 'Eyebrow uji',
+      judul: 'Judul Uji',
+      subjudul: 'Subjudul uji',
+      tombol: 'Tombol Uji',
+      tombolArea: { kiri: 6.2, atas: 71.2, lebar: 20.9, tinggi: 7.7 },
+    },
     kategori: [{ nama: 'Kategori Uji', kategori: 'Sneakers & Casual', foto: '/media/k1.jpg' }],
-    brandStory: { judul: 'Cerita Uji', paragraf: ['Paragraf satu uji.'], foto: '/media/bs.jpg' },
+    brandStory: {
+      gambar: '/media/bs.png',
+      alt: 'Alt brand uji',
+      judul: 'Cerita Uji',
+      paragraf: ['Paragraf satu uji.'],
+      tombol: 'Pelajari lebih lanjut',
+      tautanArea: { kiri: 56, atas: 76.5, lebar: 19, tinggi: 7 },
+    },
   })
   const TOKO = dasar()
   return { TOKO, reset: () => Object.assign(TOKO, dasar()) }
@@ -37,10 +53,24 @@ describe('BerandaPage', () => {
     vi.mocked(ambilUnggulan).mockResolvedValue(unggulan)
   })
 
-  it('menampilkan hero dengan tombol ke katalog', () => {
+  it('menampilkan judul hero dan tombol ke katalog', () => {
     tampilkan()
-    expect(screen.getByRole('heading', { level: 1, name: 'Judul Uji' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Tombol Uji/ }).getAttribute('href')).toBe('/katalog')
+    expect(screen.getAllByRole('heading', { level: 1, name: 'Judul Uji' }).length).toBeGreaterThan(0)
+    for (const taut of screen.getAllByRole('link', { name: /Tombol Uji/ })) {
+      expect(taut.getAttribute('href')).toBe('/katalog')
+    }
+  })
+
+  it('memasang tautan transparan di posisi tombol pada gambar hero', () => {
+    tampilkan()
+    const taut = screen.getByRole('link', { name: 'Tombol Uji' })
+    expect(taut.style.left).toBe('6.2%')
+    expect(taut.style.top).toBe('71.2%')
+  })
+
+  it('memberi teks alternatif pada gambar hero', () => {
+    tampilkan()
+    expect(screen.getByAltText('Alt hero uji')).toBeTruthy()
   })
 
   it('menampilkan koleksi unggulan dengan tautan ke detail', async () => {
@@ -66,8 +96,17 @@ describe('BerandaPage', () => {
 
   it('menampilkan brand story dengan tautan ke Tentang Kami', () => {
     tampilkan()
-    expect(screen.getByRole('heading', { name: 'Cerita Uji' })).toBeTruthy()
+    expect(screen.getByAltText('Alt brand uji')).toBeTruthy()
     expect(screen.getByText('Paragraf satu uji.')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Pelajari lebih lanjut/ }).getAttribute('href')).toBe('/tentang-kami')
+    for (const taut of screen.getAllByRole('link', { name: /Pelajari lebih lanjut/ })) {
+      expect(taut.getAttribute('href')).toBe('/tentang-kami')
+    }
+    expect(screen.getByRole('link', { name: 'Pelajari lebih lanjut' }).style.left).toBe('56%')
+  })
+
+  it('mengganti foto yang gagal dimuat dengan kotak pengganti', () => {
+    const { container } = tampilkan()
+    fireEvent.error(container.querySelector('img[src="/media/k1.jpg"]'))
+    expect(screen.getByText('Tanpa foto')).toBeTruthy()
   })
 })
