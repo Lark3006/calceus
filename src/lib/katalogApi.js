@@ -5,7 +5,7 @@ const BUCKET_GAMBAR = 'product-images'
 const UKURAN_HALAMAN = 1000
 const MAKS_HALAMAN = 10
 const KOLOM_PRODUK =
-  'id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock, created_at, featuredat'
+  'id, product_name, description, sale_price, image_url, category_name, brand_name, in_stock, created_at, featured_at'
 const KOLOM_VARIAN = 'id, product_id, size, color, in_stock'
 
 // Alamat penuh dipakai apa adanya; selain itu dianggap path di bucket gambar yang publik
