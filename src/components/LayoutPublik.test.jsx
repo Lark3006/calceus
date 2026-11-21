@@ -21,6 +21,7 @@ const { TOKO, reset } = vi.hoisted(() => {
 })
 
 vi.mock('../config/toko', () => ({ TOKO }))
+vi.mock('../lib/pengaturanApi', () => ({ ambilInfoToko: vi.fn(() => Promise.resolve(null)) }))
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 
 function tampilkan() {
@@ -79,7 +80,6 @@ describe('LayoutPublik', () => {
     fireEvent.click(tombol)
     expect(screen.getByRole('button', { name: 'Tutup menu' }).getAttribute('aria-expanded')).toBe('true')
   })
-})
 
   it('mengganti mode gelap dan terang lalu mengingat pilihannya', () => {
     localStorage.clear()
@@ -95,3 +95,4 @@ describe('LayoutPublik', () => {
     expect(akar.className).not.toContain('tema-gelap')
     expect(localStorage.getItem('calceus-tema')).toBe('terang')
   })
+})

@@ -36,15 +36,18 @@ export function validasiPenyesuaian({ stokAkhir, alasan }, stokSaatIni) {
 
 // Menipis jika stok <= batas minimum (aturan di spesifikasi database)
 export function statusStok(varian) {
-  return (varian.stock_quantity ?? 0) <= (varian.minimum_stock ?? 0) ? 'menipis' : 'aman'
+  const stok = varian.stock_quantity?? 0
+  if (stok <= 0) return 'habis'
+  return stok <= (varian.minimum_stock ?? 0) ? 'menipis' : 'aman'
 }
 
 export function saringStok(daftar, { kata = '', hanyaMenipis = false } = {}) {
   const cari = kata.trim().toLowerCase()
   return (daftar ?? []).filter((v) => {
-    if (hanyaMenipis && statusStok(v) !== 'menipis') return false
+    if (hanyaMenipis && statusStok(v) === 'aman') return false
     if (!cari) return true
     const teks = `${v.products?.product_name ?? ''} ${v.size} ${v.color}`.toLowerCase()
     return teks.includes(cari)
   })
 }
+

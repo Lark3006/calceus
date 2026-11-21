@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
+import { Download } from 'lucide-react'
 import {
   ambilRingkasan,
   ambilPenjualanHarian,
   ambilProdukTerlaris,
   ambilTransaksiPeriode,
 } from '../lib/laporanApi'
-import { RENTANG_CEPAT, formatHariPendek, rentangCepat, validasiRentang, siapkanDataGrafik } from '../lib/laporan'
+import {
+  RENTANG_CEPAT,
+  buatCsvLaporan,
+  formatHariPendek,
+  rentangCepat,
+  siapkanDataGrafik,
+  unduhCsv,
+  validasiRentang,
+} from '../lib/laporan'
 import { labelMetode } from '../lib/kasir'
 import { formatRupiah, formatTanggal } from '../lib/format'
 import { pesanGalatLaporan } from '../lib/pesanGalat'
@@ -69,13 +78,31 @@ function LaporanPage() {
 
   const data = hasil.data
 
+  function unduh() {
+    const isi = buatCsvLaporan({ periode, ...data, labelMetode })
+    unduhCsv(`laporan-calceus_${periode.dari}_${periode.sampai}.csv`, isi)
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-bold text-navy">Laporan Penjualan</h1>
-      <p className="mt-1 text-sm text-muted">
-        Pendapatan penjualan (bukan laba bersih). Transaksi yang dibatalkan tidak dihitung. Hari dihitung
-        menurut WIB.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-navy">Laporan Penjualan</h1>
+          <p className="mt-1 text-sm text-muted">
+            Pendapatan penjualan (bukan laba bersih). Transaksi yang dibatalkan tidak dihitung. Hari dihitung
+            menurut WIB.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={unduh}
+          disabled={memuat || !data}
+          className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-slate-50 disabled:opacity-50"
+        >
+          <Download size={16} aria-hidden="true" />
+          Unduh CSV (Excel)
+        </button>
+      </div>
 
       <div className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
         <div className="flex flex-wrap gap-2">
@@ -166,7 +193,10 @@ function LaporanPage() {
           <section className="mt-6 rounded-2xl bg-white p-4 shadow-sm lg:p-6">
             <h2 className="text-lg font-bold text-navy">Penjualan per hari</h2>
             <div className="mt-4">
-              <GrafikPenjualan data={siapkanDataGrafik(data.harian)} />
+              <GrafikPenjualan
+                data={siapkanDataGrafik(data.harian)}
+                jenis={data.harian.length > 31 ? 'garis' : 'batang'}
+              />
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[360px] text-left text-sm">

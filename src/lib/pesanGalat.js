@@ -4,6 +4,8 @@ export function pesanGalatSimpan(error, objek = 'data') {
   const Objek = objek.charAt(0).toUpperCase() + objek.slice(1)
 
   if (error.code === '23505') return `${Objek} dengan nama itu sudah ada.`
+    // Pesan dari fungsi database (misalnya batas produk unggulan) sudah berbahasa Indonesia
+  if (error.code === '22023' && error.message) return error.message
   if (error.code === '42501') return 'Anda tidak memiliki izin untuk tindakan ini.'
   if (error.message?.startsWith('Perubahan ditolak')) {
     return 'Perubahan ditolak. Anda mungkin tidak memiliki izin.'
@@ -60,7 +62,11 @@ export function pesanGalatPenjualan(error) {
 export function pesanGalatEdit(error) {
   if (!error) return null
   if (error.code === '22023' && error.message) return error.message
-  if (error.code === '42501') return 'Anda tidak memiliki izin mengedit transaksi.'
+    if (error.code === '42501') {
+    return error.message?.startsWith('Pegawai hanya')
+      ? error.message
+      : 'Anda tidak memiliki izin mengedit transaksi.'
+  }
   if (error.code === 'P0002') return 'Transaksi atau varian tidak ditemukan. Muat ulang halaman lalu coba lagi.'
   if (error.name === 'TypeError' || error.message === 'Failed to fetch') {
     return 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'

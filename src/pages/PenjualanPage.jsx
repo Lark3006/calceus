@@ -2,6 +2,7 @@ import { useState } from 'react'
 import KasirTab from '../components/KasirTab'
 import RiwayatTab from '../components/RiwayatTab'
 import { useAuth } from '../hooks/useAuth'
+import { bolehUbahTransaksi } from '../lib/kasir'
 
 const TAB = [
   { id: 'kasir', label: 'Kasir' },
@@ -40,7 +41,12 @@ function PenjualanPage() {
         <div hidden={aktif !== 'kasir'}>
           <KasirTab />
         </div>
-        {aktif === 'riwayat' && <RiwayatTab bolehBatal={profile?.role === 'owner'} />}
+        {aktif === 'riwayat' && (
+          <RiwayatTab
+            bolehBatal={profile?.role === 'owner'}
+            bolehUbah={(t) => bolehUbahTransaksi(t, profile)}
+          />
+        )}
       </div>
     </div>
   )

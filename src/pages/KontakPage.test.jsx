@@ -16,6 +16,7 @@ const { TOKO, reset } = vi.hoisted(() => {
 })
 
 vi.mock('../config/toko', () => ({ TOKO }))
+vi.mock('../lib/pengaturanApi', () => ({ ambilInfoToko: vi.fn(() => Promise.resolve(null)) }))
 
 const render = (ui) => renderAsli(<MemoryRouter>{ui}</MemoryRouter>)
 

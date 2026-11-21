@@ -7,7 +7,11 @@ export const MENU_KEYS = [
   'sales',
   'reports',
   'users',
+  'settings',
 ]
+
+// Menu yang hanya untuk Owner; tidak pernah bisa diberikan ke pegawai
+export const KHUSUS_OWNER = ['users', 'settings']
 
 // Keputusan akses di sisi tampilan (UX). Keamanan sebenarnya tetap ditegakkan RLS di database.
 export function canAccess(profile, permissionKeys, menuKey) {
@@ -17,7 +21,7 @@ export function canAccess(profile, permissionKeys, menuKey) {
   if (profile.role === 'owner') return true
 
   if (profile.role === 'employee') {
-    if (menuKey === 'users') return false
+    if (KHUSUS_OWNER.includes(menuKey)) return false
     return Array.isArray(permissionKeys) && permissionKeys.includes(menuKey)
   }
 

@@ -10,6 +10,10 @@ import {
   susunDaftarProduk,
   saringProduk,
   validasiEditKeranjang,
+  bolehUbahTransaksi,
+  bacaNominal,
+  validasiUangDiterima,
+  opsiUangCepat,
   susunBarisEdit,
   validasiAlasanBatal,
   ALASAN_BATAL_MAKS,
@@ -174,5 +178,53 @@ describe('validasiAlasanBatal', () => {
 
   it('menerima alasan yang wajar', () => {
     expect(validasiAlasanBatal('salah input')).toBeNull()
+  })
+})
+
+describe('bolehUbahTransaksi', () => {
+  const sekarang = new Date('2026-11-22T05:00:00Z') // 12.00 WIB
+  const trx = { status: 'completed', created_by: 'e1', transaction_date: '2026-11-22T01:00:00Z' }
+  const pegawai = { id: 'e1', role: 'employee' }
+
+  it('Owner boleh mengedit semua transaksi yang selesai', () => {
+    expect(bolehUbahTransaksi({ ...trx, created_by: 'x' }, { id: 'o1', role: 'owner' }, sekarang)).toBe(true)
+  })
+
+  it('pegawai boleh mengedit transaksinya sendiri di hari yang sama', () => {
+    expect(bolehUbahTransaksi(trx, pegawai, sekarang)).toBe(true)
+  })
+
+  it('pegawai tidak boleh mengedit transaksi orang lain', () => {
+    expect(bolehUbahTransaksi({ ...trx, created_by: 'e2' }, pegawai, sekarang)).toBe(false)
+  })
+
+  it('pegawai tidak boleh mengedit transaksi kemarin (WIB)', () => {
+    // 21 Nov 23.00 WIB = 21 Nov 16.00 UTC
+    expect(bolehUbahTransaksi({ ...trx, transaction_date: '2026-11-21T16:00:00Z' }, pegawai, sekarang)).toBe(false)
+  })
+
+  it('transaksi yang dibatalkan tidak bisa diedit', () => {
+    expect(bolehUbahTransaksi({ ...trx, status: 'cancelled' }, { id: 'o1', role: 'owner' }, sekarang)).toBe(false)
+  })
+})
+
+describe('uang diterima dan kembalian', () => {
+  it('membaca nominal yang ditulis dengan titik atau spasi', () => {
+    expect(bacaNominal('150.000')).toBe(150000)
+    expect(bacaNominal(' 75 000 ')).toBe(75000)
+    expect(bacaNominal('')).toBeNull()
+  })
+
+  it('memvalidasi uang diterima terhadap total', () => {
+    expect(validasiUangDiterima(100000, null)).toBe('Isi uang yang diterima.')
+    expect(validasiUangDiterima(100000, 90000)).toBe('Uang diterima kurang dari total.')
+    expect(validasiUangDiterima(100000, 100000)).toBeNull()
+  })
+
+  it('menyusun pilihan uang cepat tanpa duplikat', () => {
+    expect(opsiUangCepat(699000)).toEqual([699000, 700000])
+    expect(opsiUangCepat(120000)).toEqual([120000, 150000, 200000])
+    expect(opsiUangCepat(100000)).toEqual([100000])
+    expect(opsiUangCepat(0)).toEqual([])
   })
 })

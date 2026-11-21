@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import ProdukPage from './ProdukPage'
+import { useAuth } from '../hooks/useAuth'
 import {
   ambilDaftarProduk,
   ambilKategori,
@@ -10,6 +11,8 @@ import {
   ubahStatusProduk,
   ambilVarian,
 } from '../lib/produkApi'
+
+vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
 
 vi.mock('../lib/produkApi', () => ({
   ambilDaftarProduk: vi.fn(),
@@ -40,6 +43,7 @@ const produk = (nama, merek, varian = [], aktif = true) => ({
 describe('ProdukPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    vi.mocked(useAuth).mockReturnValue({ profile: { id: 'o1', role: 'owner', is_active: true } })
     vi.mocked(ambilKategori).mockResolvedValue([{ id: 'k1', category_name: 'Sneakers' }])
     vi.mocked(ambilMerek).mockResolvedValue([{ id: 'm1', brand_name: 'Nike' }])
   })
@@ -182,5 +186,23 @@ describe('ProdukPage', () => {
 
     fireEvent.click(await screen.findByText('Varian'))
     expect(await screen.findByText('Varian: Samba')).toBeTruthy()
+  })
+
+  it('menampilkan penanda produk unggulan dan jumlahnya untuk Owner', async () => {
+    vi.mocked(ambilDaftarProduk).mockResolvedValue([
+      { ...produk('Samba', 'Adidas'), featured_at: '2026-11-20T00:00:00Z' },
+      produk('Gazelle', 'Adidas'),
+    ])
+    render(<ProdukPage />)
+    expect(await screen.findByText('Unggulan')).toBeTruthy()
+    expect(screen.getByText('Produk unggulan di Beranda: 1/4')).toBeTruthy()
+  })
+
+  it('tidak menampilkan jumlah unggulan untuk pegawai', async () => {
+    vi.mocked(useAuth).mockReturnValue({ profile: { id: 'e1', role: 'employee', is_active: true } })
+    vi.mocked(ambilDaftarProduk).mockResolvedValue([produk('Samba', 'Adidas')])
+    render(<ProdukPage />)
+    await screen.findByText('Samba')
+    expect(screen.queryByText(/Produk unggulan di Beranda/)).toBeNull()
   })
 })

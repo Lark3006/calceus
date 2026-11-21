@@ -108,7 +108,7 @@ function DetailTransaksi({ transaksi, onTutup }) {
   )
 }
 
-function RiwayatTab({ bolehBatal = false }) {
+function RiwayatTab({ bolehBatal = false, bolehUbah = () => true }) {
   const [percobaan, setPercobaan] = useState(0)
   const [hasil, setHasil] = useState({ untuk: -1, data: [], galat: null })
   const [dipilih, setDipilih] = useState(null)
@@ -215,7 +215,7 @@ function RiwayatTab({ bolehBatal = false }) {
                       >
                         Detail
                       </button>
-                      {t.status === 'completed' && (
+                      {t.status === 'completed' && bolehUbah(t,) && (
                         <button
                           type="button"
                           onClick={() => {

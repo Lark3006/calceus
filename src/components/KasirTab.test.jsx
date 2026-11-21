@@ -7,6 +7,7 @@ vi.mock('../lib/penjualanApi', () => ({
   ambilVarianDijual: vi.fn(),
   simpanPenjualan: vi.fn(),
 }))
+vi.mock('../lib/pengaturanApi', () => ({ ambilInfoToko: vi.fn(() => Promise.resolve(null)) }))
 
 const samba = {
   id: 'p1',
@@ -85,6 +86,7 @@ describe('KasirTab', () => {
     const tombol = await tampilkanDenganProduk()
     fireEvent.click(tombol)
     fireEvent.click(screen.getByLabelText('Tunai'))
+    fireEvent.click(screen.getByText('Uang pas'))
     fireEvent.click(screen.getByText('Simpan Transaksi'))
 
     await waitFor(() =>
@@ -110,5 +112,44 @@ describe('KasirTab', () => {
 
     expect(await screen.findByText('Stok tidak cukup untuk Samba 42 / Hitam (tersisa 0)')).toBeTruthy()
     expect(screen.getByTestId('jumlah-v1').textContent).toBe('1')
+  })
+
+  it('menghitung kembalian untuk pembayaran tunai', async () => {
+    const tombol = await tampilkanDenganProduk()
+    fireEvent.click(tombol)
+    fireEvent.click(screen.getByLabelText('Tunai'))
+    fireEvent.change(screen.getByLabelText('Uang diterima'), { target: { value: '150000' } })
+    expect(screen.getByLabelText('Uang diterima').value).toBe('150.000')
+    expect(screen.getByTestId('kembalian').textContent).toContain('50.000')
+  })
+
+  it('menolak simpan tunai jika uang diterima kurang', async () => {
+    const tombol = await tampilkanDenganProduk()
+    fireEvent.click(tombol)
+    fireEvent.click(screen.getByLabelText('Tunai'))
+    fireEvent.change(screen.getByLabelText('Uang diterima'), { target: { value: '50000' } })
+    fireEvent.click(screen.getByText('Simpan Transaksi'))
+    expect(screen.getByText('Uang diterima kurang dari total.')).toBeTruthy()
+    expect(simpanPenjualan).not.toHaveBeenCalled()
+  })
+
+  it('pembayaran non-tunai tidak meminta uang diterima', async () => {
+    const tombol = await tampilkanDenganProduk()
+    fireEvent.click(tombol)
+    fireEvent.click(screen.getByLabelText('QRIS'))
+    expect(screen.queryByLabelText('Uang diterima')).toBeNull()
+  })
+
+  it('menampilkan layar sukses dengan kembalian lalu bisa mulai transaksi baru', async () => {
+    vi.mocked(simpanPenjualan).mockResolvedValue({ id: 't1', nomor: 'TRX-1', total: 100000 })
+    const tombol = await tampilkanDenganProduk()
+    fireEvent.click(tombol)
+    fireEvent.click(screen.getByLabelText('Tunai'))
+    fireEvent.change(screen.getByLabelText('Uang diterima'), { target: { value: '200000' } })
+    fireEvent.click(screen.getByText('Simpan Transaksi'))
+    expect(await screen.findByText(/Kembalian/)).toBeTruthy()
+    expect(screen.getByText('Cetak struk')).toBeTruthy()
+    fireEvent.click(screen.getByText('Transaksi baru'))
+    expect(screen.getByText('Belum ada barang di keranjang.')).toBeTruthy()
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { PackagePlus, Plus } from 'lucide-react'
 import {
   ambilPenerimaan,
   ambilPemasok,
@@ -137,7 +137,15 @@ function BarangMasukPage() {
         )}
 
         {!memuat && !hasil.galat && hasil.data.length === 0 && (
-          <p className="text-sm text-muted">Belum ada penerimaan barang.</p>
+          <div className="py-10 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+              <PackagePlus size={22} aria-hidden="true" />
+            </span>
+            <p className="mt-3 font-semibold text-navy">Belum ada penerimaan barang.</p>
+            <p className="mt-1 text-sm text-muted">
+              Catat setiap barang yang datang dari pemasok agar stok bertambah otomatis.
+            </p>
+          </div>
         )}
 
         {!memuat && !hasil.galat && hasil.data.length > 0 && (

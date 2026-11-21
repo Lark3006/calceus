@@ -10,6 +10,8 @@ import {
   formatHariPendek,
   siapkanDataGrafik,
   RENTANG_MAKS_HARI,
+  bandingkan,
+  buatCsvLaporan,
 } from './laporan'
 
 const sekarang = new Date('2026-11-17T10:00:00Z') // 17 November 2026, 17:00 WIB
@@ -90,5 +92,44 @@ describe('batas waktu dan data grafik', () => {
     expect(siapkanDataGrafik([{ day: '2026-11-16', total_sales: '100000.00', transaction_count: 1 }])).toEqual([
       { hari: '16/11', pendapatan: 100000, transaksi: 1 },
     ])
+  })
+})
+
+describe('bandingkan', () => {
+  it('menghitung kenaikan dan penurunan dalam persen', () => {
+    expect(bandingkan(150, 100)).toEqual({ teks: '↑ 50% dari kemarin', arah: 'naik' })
+    expect(bandingkan(50, 100)).toEqual({ teks: '↓ 50% dari kemarin', arah: 'turun' })
+  })
+
+  it('menangani nilai sama dan kemarin nol', () => {
+    expect(bandingkan(100, 100).arah).toBe('netral')
+    expect(bandingkan(100, 0)).toEqual({ teks: 'Naik dari 0 kemarin', arah: 'naik' })
+    expect(bandingkan('0', null).teks).toBe('Sama dengan kemarin')
+  })
+})
+
+describe('buatCsvLaporan', () => {
+  it('menyusun bagian ringkasan, harian, terlaris, dan transaksi dengan pemisah titik koma', () => {
+    const csv = buatCsvLaporan({
+      periode: { dari: '2026-11-01', sampai: '2026-11-22' },
+      ringkasan: { total_sales: '700000.00', transaction_count: 2, units_sold: 3 },
+      harian: [{ day: '2026-11-21', total_sales: '700000.00', transaction_count: 2 }],
+      terlaris: [{ product_name: 'Samba; "OG"', units_sold: 3, total_sales: '700000.00' }],
+      transaksi: [
+        {
+          transaction_number: 'TRX-1',
+          transaction_date: '2026-11-21T03:00:00Z',
+          payment_method: 'cash',
+          total_amount: 700000,
+        },
+      ],
+      labelMetode: () => 'Tunai',
+    })
+    const baris = csv.split('\r\n')
+    expect(baris[1]).toBe('Periode;2026-11-01;2026-11-22')
+    expect(baris).toContain('Total pendapatan;700000')
+    expect(baris).toContain('2026-11-21;700000;2')
+    expect(baris).toContain('"Samba; ""OG""";3;700000')
+    expect(baris).toContain('TRX-1;2026-11-21T03:00:00Z;Tunai;700000')
   })
 })

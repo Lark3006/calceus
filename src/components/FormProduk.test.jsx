@@ -193,8 +193,13 @@ describe('FormProduk unggulan', () => {
   }
   const kotak = () => screen.getByRole('checkbox', { name: /tampilkan sebagai produk unggulan/i })
 
+  it('menyembunyikan pilihan unggulan untuk selain Owner', () => {
+    tampilkan({ produk: produkAda })
+    expect(screen.queryByRole('checkbox', { name: /tampilkan sebagai produk unggulan/i })).toBeNull()
+  })
+
   it('menandai produk sebagai unggulan menyertakan featured_at', async () => {
-    const { onSimpan } = tampilkan({ produk: produkAda })
+    const { onSimpan } = tampilkan({ produk: produkAda, bolehUnggulan: true })
     fireEvent.click(kotak())
     fireEvent.click(screen.getByText('Simpan'))
     await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
@@ -202,7 +207,7 @@ describe('FormProduk unggulan', () => {
   })
 
   it('tidak mengirim featured_at jika pilihan tidak berubah', async () => {
-    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' } })
+    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' }, bolehUnggulan: true })
     expect(kotak().checked).toBe(true)
     fireEvent.click(screen.getByText('Simpan'))
     await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
@@ -210,7 +215,7 @@ describe('FormProduk unggulan', () => {
   })
 
   it('melepas unggulan mengirim featured_at null', async () => {
-    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' } })
+    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' }, bolehUnggulan: true })
     fireEvent.click(kotak())
     fireEvent.click(screen.getByText('Simpan'))
     await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))

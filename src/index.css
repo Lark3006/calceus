@@ -97,3 +97,23 @@ body {
   --color-primary: #356fa8;
   --color-primary-soft: #eaf1f8;
 }
+
+/* Cetak struk kasir: hanya area struk yang tercetak, lebar kertas thermal 58–80 mm */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .area-struk,
+  .area-struk * {
+    visibility: visible;
+  }
+  .area-struk {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 72mm;
+    padding: 4mm;
+    color: #000;
+    font-family: ui-monospace, monospace;
+  }
+}

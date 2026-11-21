@@ -5,6 +5,7 @@ import Sidebar from './Sidebar'
 import { useAuth } from '../hooks/useAuth'
 
 const LABEL_PERAN = { owner: 'Owner', employee: 'Pegawai' }
+const FORMAT_HARI = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' })
 
 function AppShell() {
   const { profile, keluar } = useAuth()
@@ -32,6 +33,7 @@ function AppShell() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
+          <p className="ml-2 hidden text-sm text-muted sm:block lg:ml-0">{FORMAT_HARI.format(new Date())}</p>
           <div className="ml-auto flex items-center gap-4">
             <div className="text-right">
               <p className="text-sm font-medium text-ink">{profile?.full_name}</p>

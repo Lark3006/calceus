@@ -19,6 +19,7 @@ const DetailProdukPage = lazy(() => import('./pages/DetailProdukPage'))
 const BerandaPage = lazy(() => import('./pages/BerandaPage'))
 const TentangKamiPage = lazy(() => import('./pages/TentangKamiPage'))
 const KontakPage = lazy(() => import('./pages/KontakPage'))
+const PengaturanPage = lazy(() => import('./pages/PengaturanPage'))
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
@@ -29,6 +30,7 @@ const HALAMAN_ASLI = {
   '/laporan': LaporanPage,
   '/dashboard': DashboardPage,
   '/pengguna': PenggunaPage,
+  '/pengaturan': PengaturanPage,
 }
 
 function App() {
@@ -98,7 +100,6 @@ function App() {
               </Route>
             )
           })}
-          <Route path="/pengaturan" element={<HalamanSementara judul="Pengaturan" />} />
         </Route>
       </Route>
     </Routes>

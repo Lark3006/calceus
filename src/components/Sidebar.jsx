@@ -8,6 +8,7 @@ import {
   FileText,
   Users,
   Settings,
+  ExternalLink,
   X,
 } from 'lucide-react'
 import { menuUntukPengguna } from '../lib/menu'
@@ -21,7 +22,7 @@ const IKON = {
   sales: ShoppingCart,
   reports: FileText,
   users: Users,
-  pengaturan: Settings,
+  settings: Settings,
 }
 
 function Sidebar({ terbuka, onTutup }) {
@@ -39,7 +40,7 @@ function Sidebar({ terbuka, onTutup }) {
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <span className="text-xl font-bold tracking-tight">Calceus</span>
+          <span className="text-lg font-bold tracking-[0.18em]">CALCEUS</span>
           <button
             type="button"
             onClick={onTutup}
@@ -51,7 +52,7 @@ function Sidebar({ terbuka, onTutup }) {
         </div>
         <nav aria-label="Menu utama" className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {menu.map((item) => {
-            const Ikon = IKON[item.key ?? 'pengaturan']
+            const Ikon = IKON[item.key] ?? Settings
             return (
               <NavLink
                 key={item.to}
@@ -70,6 +71,17 @@ function Sidebar({ terbuka, onTutup }) {
             )
           })}
         </nav>
+        <div className="border-t border-white/10 p-3">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-blue-100 hover:bg-white/10"
+          >
+            <ExternalLink size={18} aria-hidden="true" />
+            Lihat website
+          </a>
+        </div>
       </aside>
     </>
   )

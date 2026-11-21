@@ -10,8 +10,8 @@ describe('menuUntukPengguna', () => {
     expect(menuUntukPengguna(owner, [])).toHaveLength(DAFTAR_MENU.length)
   })
 
-  it('pegawai hanya melihat menu berizin dan Pengaturan', () => {
-    expect(label(menuUntukPengguna(pegawai, ['sales']))).toEqual(['Transaksi Penjualan', 'Pengaturan'])
+  it('pegawai hanya melihat menu berizin (Pengaturan khusus Owner)', () => {
+    expect(label(menuUntukPengguna(pegawai, ['sales']))).toEqual(['Transaksi Penjualan'])
   })
 
   it('pegawai tidak pernah melihat menu Pengguna, walau izinnya tercantum', () => {

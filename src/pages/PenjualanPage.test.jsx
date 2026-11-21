@@ -50,12 +50,26 @@ describe('PenjualanPage', () => {
     expect(await screen.findByText('Batalkan')).toBeTruthy()
   })
 
-  it('pegawai melihat Ubah tetapi tidak melihat Batalkan', async () => {
-    vi.mocked(useAuth).mockReturnValue({ profile: { role: 'employee' } })
+  it('pegawai melihat Ubah untuk transaksinya hari ini tetapi tidak melihat Batalkan', async () => {
+    vi.mocked(useAuth).mockReturnValue({ profile: { id: 'e1', role: 'employee' } })
+    vi.mocked(ambilTransaksi).mockResolvedValue([
+      { ...transaksi, created_by: 'e1', transaction_date: new Date().toISOString() },
+    ])
     render(<PenjualanPage />)
     fireEvent.click(screen.getByRole('tab', { name: 'Riwayat' }))
     await screen.findByText('TRX-20261117-000001')
     expect(screen.getByText('Ubah')).toBeTruthy()
     expect(screen.queryByText('Batalkan')).toBeNull()
+  })
+
+  it('pegawai tidak melihat Ubah untuk transaksi milik orang lain', async () => {
+    vi.mocked(useAuth).mockReturnValue({ profile: { id: 'e1', role: 'employee' } })
+    vi.mocked(ambilTransaksi).mockResolvedValue([
+      { ...transaksi, created_by: 'e2', transaction_date: new Date().toISOString() },
+    ])
+    render(<PenjualanPage />)
+    fireEvent.click(screen.getByRole('tab', { name: 'Riwayat' }))
+    await screen.findByText('TRX-20261117-000001')
+    expect(screen.queryByText('Ubah')).toBeNull()
   })
 })

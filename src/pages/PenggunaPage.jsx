@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ambilPegawai, aturIzinPegawai, aturStatusPegawai, buatPegawai } from '../lib/penggunaApi'
-import { ringkasIzin } from '../lib/pengguna'
+import { DAFTAR_IZIN_PEGAWAI } from '../lib/pengguna'
+
+const izinDari = (kunci) => DAFTAR_IZIN_PEGAWAI.filter((i) => (kunci ?? []).includes(i.key))
 import { pesanGalatPengguna } from '../lib/pesanGalat'
 import DialogTambahPegawai from '../components/DialogTambahPegawai'
 import DialogIzinPegawai from '../components/DialogIzinPegawai'
@@ -131,7 +133,22 @@ function PenggunaPage() {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-ink">{ringkasIzin(p.permission_keys)}</td>
+                    <td className="py-3 pr-4">
+                      {izinDari(p.permission_keys).length === 0 ? (
+                        <span className="text-muted">Tanpa izin</span>
+                      ) : (
+                        <ul className="flex flex-wrap gap-1.5">
+                          {izinDari(p.permission_keys).map((i) => (
+                            <li
+                              key={i.key}
+                              className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary"
+                            >
+                              {i.label}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
                     <td className="py-3">
                       <div className="flex justify-end gap-2">
                         <button

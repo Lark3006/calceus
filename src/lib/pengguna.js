@@ -1,7 +1,8 @@
 import { DAFTAR_MENU } from './menu'
+import { KHUSUS_OWNER } from './access'
 
 // Izin yang boleh diberikan ke pegawai: sama dengan menu, tanpa izin users (khusus Owner)
-export const DAFTAR_IZIN_PEGAWAI = DAFTAR_MENU.filter((menu) => menu.key && menu.key !== 'users').map(
+export const DAFTAR_IZIN_PEGAWAI = DAFTAR_MENU.filter((menu) => menu.key && !KHUSUS_OWNER.includes(menu.key)).map(
   (menu) => ({ key: menu.key, label: menu.label }),
 )
 

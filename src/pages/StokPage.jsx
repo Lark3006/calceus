@@ -17,7 +17,10 @@ function StokPage() {
   const [percobaan, setPercobaan] = useState(0)
   const [hasil, setHasil] = useState({ untuk: -1, data: [], galat: null })
   const [cari, setCari] = useState('')
-  const [hanyaMenipis, setHanyaMenipis] = useState(false)
+    // Dari kartu "stok menipis" di Dashboard (/stok?menipis=1) filter langsung aktif
+  const [hanyaMenipis, setHanyaMenipis] = useState(
+    () => new URLSearchParams(window.location.search).get('menipis') === '1',
+  )
   const [dipilih, setDipilih] = useState(null)
   const [pesan, setPesan] = useState(null)
 
@@ -145,7 +148,9 @@ function StokPage() {
                     <td className="py-3 pr-4 text-ink">{v.stock_quantity}</td>
                     <td className="py-3 pr-4 text-ink">{v.minimum_stock}</td>
                     <td className="py-3 pr-4">
-                      {statusStok(v) === 'menipis' ? (
+                      {statusStok(v) === 'habis' ? (
+                        <Lencana kelas="bg-red-50 text-danger">Habis</Lencana>
+                      ) : statusStok(v) === 'menipis' ? (
                         <Lencana kelas="bg-orange-50 text-warning">Menipis</Lencana>
                       ) : (
                         <Lencana kelas="bg-green-50 text-success">Aman</Lencana>

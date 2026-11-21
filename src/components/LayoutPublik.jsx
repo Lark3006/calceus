@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Clock, Mail, MapPin, Menu, Moon, Phone, Sun, X } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { useTema } from '../hooks/useTema'
-import { TOKO } from '../config/toko'
+import { useInfoToko } from '../hooks/useInfoToko'
 import { adaKontak, sosialValid, tautanTelepon } from '../lib/toko'
 
 const MENU_PUBLIK = [
@@ -37,6 +37,7 @@ function LayoutPublik() {
   const { session, profile } = useAuth()
   const [menuTerbuka, setMenuTerbuka] = useState(false)
   const { gelap, gantiTema } = useTema()
+  const TOKO = useInfoToko()
 
   const staf = Boolean(session && profile?.is_active)
   const jamBuka = (TOKO.jamBuka ?? '').trim()
