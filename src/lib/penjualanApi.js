@@ -33,7 +33,7 @@ export async function simpanPenjualan({ metode, catatan, items }) {
 export async function ambilTransaksi() {
   const { data, error } = await supabase
     .from('sales_transactions')
-    .select('id, transaction_number, transaction_date, payment_method, total_amount, status, notes')
+    .select('id, transaction_number, transaction_date, payment_method, total_amount, status, notes, created_by')
     .order('transaction_date', { ascending: false })
     .limit(50)
   if (error) throw error

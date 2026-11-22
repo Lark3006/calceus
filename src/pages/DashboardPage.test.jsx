@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render as renderAsli, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import DashboardPage from './DashboardPage'
 import { ambilRingkasan, ambilPenjualanHarian, ambilProdukTerlaris } from '../lib/laporanApi'
 import { ambilStokMenipis, ambilTransaksiTerbaru } from '../lib/dashboardApi'
@@ -16,6 +17,8 @@ vi.mock('../lib/dashboardApi', () => ({
   ambilTransaksiTerbaru: vi.fn(),
 }))
 vi.mock('../hooks/useAuth', () => ({ useAuth: vi.fn() }))
+
+const render = (ui) => renderAsli(<MemoryRouter>{ui}</MemoryRouter>)
 vi.mock('../components/GrafikPenjualan', async () => {
       const React = await import('react')
       return {
@@ -38,7 +41,7 @@ const menipis = [
 describe('DashboardPage', () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    vi.mocked(useAuth).mockReturnValue({ profile: { full_name: 'Budi', role: 'owner' } })
+    vi.mocked(useAuth).mockReturnValue({ profile: { full_name: 'Budi', role: 'owner', is_active: true } })
     vi.mocked(ambilRingkasan).mockResolvedValue({ total_sales: '400000.00', transaction_count: 2, units_sold: 4 })
     vi.mocked(ambilPenjualanHarian).mockResolvedValue([
       { day: '2026-11-17', total_sales: '400000.00', transaction_count: 2 },
@@ -84,7 +87,8 @@ describe('DashboardPage', () => {
 
   it('menampilkan peringatan stok minimum dan jumlah yang tidak tertampil', async () => {
     render(<DashboardPage />)
-    expect(await screen.findByText('Gazelle — 42 / Hitam')).toBeTruthy()
+    expect(await screen.findByText('Gazelle')).toBeTruthy()
+    expect(screen.getByText('42 / Hitam')).toBeTruthy()
     expect(screen.getByText('stok 1 (minimum 2)')).toBeTruthy()
     expect(screen.getByText(/menampilkan 1 dari 3 varian/i)).toBeTruthy()
   })
@@ -122,5 +126,35 @@ describe('DashboardPage', () => {
     it('menampilkan grafik penjualan per hari', async () => {
     render(<DashboardPage />)
     expect((await screen.findByTestId('grafik')).getAttribute('data-baris')).toBe('1')
+  })
+
+  it('membandingkan penjualan hari ini dengan kemarin', async () => {
+    vi.mocked(ambilRingkasan)
+      .mockResolvedValueOnce({ total_sales: '400000.00', transaction_count: 2, units_sold: 4 })
+      .mockResolvedValueOnce({ total_sales: '200000.00', transaction_count: 2, units_sold: 2 })
+    render(<DashboardPage />)
+    expect(await screen.findByText('↑ 100% dari kemarin')).toBeTruthy()
+    expect(screen.getByText('Sama dengan kemarin')).toBeTruthy()
+  })
+
+  it('kartu stok menipis menuju Manajemen Stok untuk Owner', async () => {
+    render(<DashboardPage />)
+    const kartu = (await screen.findByTestId('kartu-menipis')).closest('a')
+    expect(kartu.getAttribute('href')).toBe('/stok?menipis=1')
+  })
+
+  it('kartu tidak menjadi tautan jika pegawai tidak punya akses halaman tujuan', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      profile: { full_name: 'Sari', role: 'employee', is_active: true },
+      permissionKeys: ['dashboard'],
+    })
+    render(<DashboardPage />)
+    expect((await screen.findByTestId('kartu-menipis')).closest('a')).toBeNull()
+    expect(screen.queryByText('Lihat semua')).toBeNull()
+  })
+
+  it('tidak menampilkan judul grafik dua kali', async () => {
+    render(<DashboardPage />)
+    expect(await screen.findAllByText('Penjualan 7 hari terakhir')).toHaveLength(1)
   })
 })

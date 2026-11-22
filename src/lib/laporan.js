@@ -77,3 +77,65 @@ export function siapkanDataGrafik(baris) {
     transaksi: Number(b.transaction_count),
   }))
 }
+
+// Perbandingan dengan periode sebelumnya, untuk catatan kecil di kartu angka
+export function bandingkan(kini, lalu, satuan = 'kemarin') {
+  const a = Number(kini) || 0
+  const b = Number(lalu) || 0
+  if (a === b) return { teks: `Sama dengan ${satuan}`, arah: 'netral' }
+  if (b === 0) return { teks: `Naik dari 0 ${satuan}`, arah: 'naik' }
+  const persen = Math.round(((a - b) / b) * 100)
+  if (persen === 0) return { teks: `Hampir sama dengan ${satuan}`, arah: 'netral' }
+  return persen > 0
+    ? { teks: `↑ ${persen}% dari ${satuan}`, arah: 'naik' }
+    : { teks: `↓ ${Math.abs(persen)}% dari ${satuan}`, arah: 'turun' }
+}
+
+// CSV untuk dibuka di Excel (pemisah titik koma agar cocok dengan Excel berbahasa Indonesia)
+function selCsv(nilai) {
+  const teks = String(nilai ?? '')
+  return /[";\n]/.test(teks) ? `"${teks.replace(/"/g, '""')}"` : teks
+}
+
+export function buatCsvLaporan({ periode, ringkasan, harian, terlaris, transaksi, labelMetode }) {
+  const baris = [
+    ['Laporan Penjualan Calceus'],
+    ['Periode', periode.dari, periode.sampai],
+    [],
+    ['Ringkasan'],
+    ['Total pendapatan', Number(ringkasan.total_sales)],
+    ['Jumlah transaksi', Number(ringkasan.transaction_count)],
+    ['Unit terjual', Number(ringkasan.units_sold)],
+    [],
+    ['Penjualan per hari'],
+    ['Tanggal', 'Pendapatan', 'Transaksi'],
+    ...harian.map((h) => [h.day, Number(h.total_sales), Number(h.transaction_count)]),
+    [],
+    ['Produk terlaris'],
+    ['Produk', 'Unit terjual', 'Pendapatan'],
+    ...terlaris.map((p) => [p.product_name, Number(p.units_sold), Number(p.total_sales)]),
+    [],
+    ['Transaksi'],
+    ['Nomor', 'Waktu', 'Metode', 'Total'],
+    ...transaksi.map((t) => [
+      t.transaction_number,
+      t.transaction_date,
+      labelMetode(t.payment_method),
+      Number(t.total_amount),
+    ]),
+  ]
+  return baris.map((b) => b.map(selCsv).join(';')).join('\r\n')
+}
+
+export function unduhCsv(namaBerkas, isi) {
+  // BOM agar Excel membaca UTF-8 dengan benar
+  const blob = new Blob(['﻿', isi], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = namaBerkas
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}

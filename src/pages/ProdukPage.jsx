@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
-import { Package, Plus, Search } from 'lucide-react'
+import { Package, Plus, Search, Star } from 'lucide-react'
 import {
   ambilDaftarProduk,
   ambilKategori,
@@ -15,6 +15,9 @@ import { ringkasStok } from '../lib/stok'
 import { pesanGalatSimpan } from '../lib/pesanGalat'
 import FormProduk from '../components/FormProduk'
 import DialogVarian from '../components/DialogVarian'
+import { useAuth } from '../hooks/useAuth'
+
+const MAKS_UNGGULAN = 4
 
 function Lencana({ kelas, children }) {
   return (
@@ -52,6 +55,8 @@ function PanelOpsi({ galat, onTutup }) {
 const urutkanNama = (kolom) => (a, b) => a[kolom].localeCompare(b[kolom])
 
 function ProdukPage() {
+    const { profile } = useAuth()
+  const pemilik = profile?.role === 'owner'
   const [percobaan, setPercobaan] = useState(0)
   const [hasil, setHasil] = useState({ untuk: -1, data: [], galat: null })
   const [cari, setCari] = useState('')
@@ -77,6 +82,7 @@ function ProdukPage() {
 
   // Daftar lama tetap tampil saat dimuat ulang setelah menyimpan
   const memuat = hasil.untuk === -1 || (hasil.galat && hasil.untuk !== percobaan)
+  const jumlahUnggulan = hasil.data.filter((p) => p.featured_at && p.is_active).length
 
   const baris = useMemo(() => {
     const kata = cari.trim().toLowerCase()
@@ -140,6 +146,12 @@ function ProdukPage() {
         <div>
           <h1 className="text-2xl font-bold text-navy">Data Produk</h1>
           <p className="mt-1 text-sm text-muted">Kelola seluruh produk sepatu di toko Anda.</p>
+          {pemilik && !memuat && !hasil.galat && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+          <Star size={14} aria-hidden="true" className="fill-current" />
+              {`Produk unggulan di Beranda: ${jumlahUnggulan}/${MAKS_UNGGULAN}`}
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -235,7 +247,15 @@ function ProdukPage() {
                               <Package size={20} aria-hidden="true" />
                             </div>
                           )}
-                          <span className="font-medium text-ink">{p.product_name}</span>
+                          <div>
+                            <span className="font-medium text-ink">{p.product_name}</span>
+                            {p.featured_at && (
+                              <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-amber-700">
+                                <Star size={12} aria-hidden="true" className="fill-current" />
+                                Unggulan
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="py-3 pr-4 text-ink">{p.brands?.brand_name ?? '-'}</td>
@@ -301,10 +321,10 @@ function ProdukPage() {
                                 type="button"
                                 onClick={() => setKonfirmasiId(p.id)}
                                 aria-label={`Nonaktifkan ${p.product_name}`}
-                                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-ink hover:bg-slate-50"
+                                className="rounded-lg border border-red-200 px-3 py-1.5 text-xs text-danger hover:bg-red-50"
                               >
                                 Nonaktifkan
-                              </button>
+                              </button> 
                             ) : (
                               <button
                                 type="button"
@@ -334,6 +354,7 @@ function ProdukPage() {
             produk={form.produk}
             kategori={opsi.kategori}
             merek={opsi.merek}
+            bolehUnggulan={pemilik}
             onSimpan={simpanProduk}
             onBatal={() => setForm(null)}
             onBuatKategori={buatKategoriBaru}

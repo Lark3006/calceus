@@ -179,3 +179,46 @@ describe('FormProduk foto', () => {
     await waitFor(() => expect(hapusFotoProduk).toHaveBeenCalledWith('https://x/lama.webp'))
   })
 })
+
+describe('FormProduk unggulan', () => {
+  const produkAda = {
+    id: 'p1',
+    product_name: 'Samba',
+    category_id: 'k1',
+    brand_id: 'm1',
+    sale_price: '1500000.00',
+    description: null,
+    image_url: null,
+    featured_at: null,
+  }
+  const kotak = () => screen.getByRole('checkbox', { name: /tampilkan sebagai produk unggulan/i })
+
+  it('menyembunyikan pilihan unggulan untuk selain Owner', () => {
+    tampilkan({ produk: produkAda })
+    expect(screen.queryByRole('checkbox', { name: /tampilkan sebagai produk unggulan/i })).toBeNull()
+  })
+
+  it('menandai produk sebagai unggulan menyertakan featured_at', async () => {
+    const { onSimpan } = tampilkan({ produk: produkAda, bolehUnggulan: true })
+    fireEvent.click(kotak())
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
+    expect(onSimpan).toHaveBeenCalledWith(expect.objectContaining({ featured_at: expect.any(String) }))
+  })
+
+  it('tidak mengirim featured_at jika pilihan tidak berubah', async () => {
+    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' }, bolehUnggulan: true })
+    expect(kotak().checked).toBe(true)
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
+    expect(onSimpan.mock.calls[0][0]).not.toHaveProperty('featured_at')
+  })
+
+  it('melepas unggulan mengirim featured_at null', async () => {
+    const { onSimpan } = tampilkan({ produk: { ...produkAda, featured_at: '2026-11-01T00:00:00Z' }, bolehUnggulan: true })
+    fireEvent.click(kotak())
+    fireEvent.click(screen.getByText('Simpan'))
+    await waitFor(() => expect(onSimpan).toHaveBeenCalledTimes(1))
+    expect(onSimpan).toHaveBeenCalledWith(expect.objectContaining({ featured_at: null }))
+  })
+})  

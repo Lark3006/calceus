@@ -20,6 +20,9 @@ vi.mock('recharts', async () => {
     YAxis: kotak('sumbu-y'),
     CartesianGrid: kotak('kisi'),
     Tooltip: kotak('tooltip'),
+    Cell: kotak('sel'),
+    LineChart: kotak('diagram-garis'),
+    Line: kotak('garis'),
   }
 })
 
@@ -38,5 +41,11 @@ describe('GrafikPenjualan', () => {
     render(<GrafikPenjualan data={data} />)
     expect(screen.getByTestId('batang').getAttribute('data-kunci')).toBe('pendapatan')
     expect(screen.getByRole('img', { name: /grafik pendapatan per hari/i })).toBeTruthy()
+  })
+
+  it('memakai grafik garis untuk rentang panjang', () => {
+    render(<GrafikPenjualan data={data} jenis="garis" />)
+    expect(screen.getByTestId('garis').getAttribute('data-kunci')).toBe('pendapatan')
+    expect(screen.queryByTestId('batang')).toBeNull()
   })
 })

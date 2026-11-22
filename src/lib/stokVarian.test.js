@@ -72,7 +72,7 @@ describe('statusStok dan saringStok', () => {
   it('menentukan status menipis dan aman', () => {
     expect(statusStok(data[0])).toBe('menipis')
     expect(statusStok(data[1])).toBe('aman')
-    expect(statusStok(data[2])).toBe('menipis')
+    expect(statusStok(data[2])).toBe('habis')
   })
 
   it('menyaring berdasarkan nama produk, ukuran, atau warna', () => {

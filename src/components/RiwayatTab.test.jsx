@@ -165,4 +165,11 @@ describe('RiwayatTab', () => {
     await waitFor(() => expect(ambilTransaksi).toHaveBeenCalledTimes(2))
     expect(await screen.findByText('Transaksi dibatalkan.')).toBeTruthy()
   })
+
+  it('menyembunyikan tombol Ubah jika transaksi tidak boleh diedit', async () => {
+    vi.mocked(ambilTransaksi).mockResolvedValue([transaksi])
+    render(<RiwayatTab bolehUbah={() => false} />)
+    await screen.findByText('TRX-20261117-000001')
+    expect(screen.queryByText('Ubah')).toBeNull()
+  })
 })

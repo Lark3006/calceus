@@ -134,3 +134,33 @@ export function validasiAlasanBatal(alasan) {
   if (teks.length > ALASAN_BATAL_MAKS) return `Alasan pembatalan maksimal ${ALASAN_BATAL_MAKS} karakter.`
   return null
 }
+
+// Owner boleh mengedit semua transaksi; pegawai hanya transaksinya sendiri pada hari yang sama (WIB).
+// Ini hanya untuk tampilan; aturan sebenarnya dijaga fungsi edit_sale di database.
+const TANGGAL_WIB = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' })
+
+export function bolehUbahTransaksi(transaksi, profile, sekarang = new Date()) {
+  if (!transaksi || transaksi.status !== 'completed' || !profile) return false
+  if (profile.role === 'owner') return true
+  if (transaksi.created_by !== profile.id) return false
+  return TANGGAL_WIB.format(new Date(transaksi.transaction_date)) === TANGGAL_WIB.format(sekarang)
+}
+
+// Uang diterima ditulis bebas ("150.000", "150000"); hanya angka yang dipakai
+export function bacaNominal(teks) {
+  const digit = String(teks ?? '').replace(/\D/g, '')
+  return digit ? Number(digit) : null
+}
+
+export function validasiUangDiterima(total, diterima) {
+  if (diterima === null) return 'Isi uang yang diterima.'
+  if (diterima < total) return 'Uang diterima kurang dari total.'
+  return null
+}
+
+// Tombol cepat: uang pas, lalu pembulatan ke atas ke pecahan 50 ribu dan 100 ribu
+export function opsiUangCepat(total) {
+  if (!total || total <= 0) return []
+  const opsi = [total, Math.ceil(total / 50000) * 50000, Math.ceil(total / 100000) * 100000]
+  return [...new Set(opsi)]
+}

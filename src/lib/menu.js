@@ -9,7 +9,7 @@ export const DAFTAR_MENU = [
   { key: 'sales', label: 'Transaksi Penjualan', to: '/penjualan' },
   { key: 'reports', label: 'Laporan Penjualan', to: '/laporan' },
   { key: 'users', label: 'Pengguna', to: '/pengguna' },
-  { key: null, label: 'Pengaturan', to: '/pengaturan' },
+  { key: 'settings', label: 'Pengaturan', to: '/pengaturan' },
 ]
 
 export function menuUntukPengguna(profile, permissionKeys) {
