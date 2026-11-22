@@ -3,6 +3,7 @@ import { Navigate, Routes, Route } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
 import { DAFTAR_MENU } from './lib/menu'
+import LayoutPublik from './components/LayoutPublik'
 
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const KatalogPage = lazy(() => import('./pages/KatalogPage'))
@@ -14,6 +15,8 @@ const PenjualanPage = lazy(() => import('./pages/PenjualanPage'))
 const LaporanPage = lazy(() => import('./pages/LaporanPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const PenggunaPage = lazy(() => import('./pages/PenggunaPage'))
+const DetailProdukPage = lazy(() => import('./pages/DetailProdukPage')) 
+
 
 // Halaman yang sudah dibangun; menu lain masih memakai halaman sementara
 const HALAMAN_ASLI = {
@@ -37,14 +40,24 @@ function App() {
           </Suspense>
         }
       />
+      <Route element={<LayoutPublik />}>
+        <Route
+          path="/katalog"
+          element={
+            <Suspense fallback={null}>
+              <KatalogPage />
+            </Suspense>
+          }
+        />
       <Route
-        path="/katalog"
-        element={
-          <Suspense fallback={null}>
-            <KatalogPage />
-          </Suspense>
-        }
-      />
+          path="/katalog/:id"
+          element={
+            <Suspense fallback={null}>
+              <DetailProdukPage />
+            </Suspense>
+          }
+        />
+      </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/dashboard" replace />} />

@@ -2,16 +2,44 @@ import { describe, it, expect, vi } from 'vitest'
 import {
   adaStok,
   daftarPilihan,
+  daftarUkuran,
+  petakanKatalog,
   ringkasUkuran,
   saringKatalog,
   urutkanKatalog,
   urutkanVarian,
-  petakanKatalog,
 } from './katalog'
 
-const samba = { id: '1', nama: 'Samba OG', merek: 'Adidas', kategori: 'Sneakers', harga: 1500000, varian: [] }
-const gazelle = { id: '2', nama: 'Gazelle', merek: 'Adidas', kategori: 'Sneakers', harga: 1200000, varian: [] }
-const oxford = { id: '3', nama: 'Oxford Kulit', merek: 'Brodo', kategori: 'Formal', harga: 900000, varian: [] }
+const samba = {
+  id: '1',
+  nama: 'Samba OG',
+  merek: 'Adidas',
+  kategori: 'Sneakers',
+  harga: 1500000,
+  dibuat: '2026-11-10T00:00:00Z',
+  varian: [
+    { id: 'a', ukuran: '42', tersedia: true },
+    { id: 'b', ukuran: '43', tersedia: false },
+  ],
+}
+const gazelle = {
+  id: '2',
+  nama: 'Gazelle',
+  merek: 'Adidas',
+  kategori: 'Sneakers',
+  harga: 1200000,
+  dibuat: '2026-11-15T00:00:00Z',
+  varian: [{ id: 'c', ukuran: '40', tersedia: true }],
+}
+const oxford = {
+  id: '3',
+  nama: 'Oxford Kulit',
+  merek: 'Brodo',
+  kategori: 'Formal',
+  harga: 900000,
+  dibuat: '2026-11-18T00:00:00Z',
+  varian: [{ id: 'd', ukuran: '42', tersedia: true }],
+}
 const semua = [samba, gazelle, oxford]
 
 describe('saringKatalog', () => {
@@ -19,24 +47,35 @@ describe('saringKatalog', () => {
     expect(saringKatalog(semua, { kata: '  SAMBA ' })).toEqual([samba])
   })
 
-  it('mencari berdasarkan merek', () => {
+  it('mencari berdasarkan merek lewat kata kunci', () => {
     expect(saringKatalog(semua, { kata: 'brodo' })).toEqual([oxford])
   })
 
-  it('menyaring kategori dan merek bersamaan', () => {
-    expect(saringKatalog(semua, { kategori: 'Sneakers', merek: 'Adidas' })).toEqual([samba, gazelle])
-    expect(saringKatalog(semua, { kategori: 'Formal', merek: 'Adidas' })).toEqual([])
+  it('menyaring berdasarkan kategori', () => {
+    expect(saringKatalog(semua, { kategori: 'Sneakers' })).toEqual([samba, gazelle])
+  })
+
+  it('menyaring berdasarkan ukuran yang masih tersedia', () => {
+    expect(saringKatalog(semua, { ukuran: '42' })).toEqual([samba, oxford])
+    expect(saringKatalog(semua, { ukuran: '43' })).toEqual([])
+  })
+
+  it('menyaring berdasarkan rentang harga dengan batas bawah termasuk', () => {
+    expect(saringKatalog(semua, { harga: 'murah' })).toEqual([])
+    expect(saringKatalog(semua, { harga: 'menengah' })).toEqual([oxford])
+    expect(saringKatalog(semua, { harga: 'atas' })).toEqual([gazelle])
+    expect(saringKatalog(semua, { harga: 'premium' })).toEqual([samba])
   })
 
   it('mengembalikan semua produk jika tanpa kriteria', () => {
     expect(saringKatalog(semua)).toEqual(semua)
-    expect(saringKatalog(semua, { kata: '   ' })).toEqual(semua)
+    expect(saringKatalog(semua, { kata: '   ', harga: 'semua' })).toEqual(semua)
   })
 })
 
 describe('urutkanKatalog', () => {
-  it('mengurutkan berdasarkan nama', () => {
-    expect(urutkanKatalog(semua, 'nama').map((p) => p.nama)).toEqual(['Gazelle', 'Oxford Kulit', 'Samba OG'])
+  it('mengurutkan dari yang terbaru', () => {
+    expect(urutkanKatalog(semua, 'terbaru').map((p) => p.nama)).toEqual(['Oxford Kulit', 'Gazelle', 'Samba OG'])
   })
 
   it('mengurutkan dari harga terendah', () => {
@@ -48,21 +87,18 @@ describe('urutkanKatalog', () => {
   })
 
   it('tidak mengubah susunan daftar aslinya', () => {
-    urutkanKatalog(semua, 'termurah')
+    urutkanKatalog(semua, 'termahal')
     expect(semua.map((p) => p.nama)).toEqual(['Samba OG', 'Gazelle', 'Oxford Kulit'])
   })
 })
 
-describe('daftarPilihan', () => {
+describe('daftar pilihan dan ukuran', () => {
   it('mengambil nilai unik yang terurut dan mengabaikan yang kosong', () => {
-    const daftar = [...semua, { ...samba, id: '4', merek: null }]
-    expect(daftarPilihan(daftar, 'merek')).toEqual(['Adidas', 'Brodo'])
+    const daftar = [...semua, { ...samba, id: '4', kategori: null }]
     expect(daftarPilihan(daftar, 'kategori')).toEqual(['Formal', 'Sneakers'])
   })
-})
 
-describe('ringkasUkuran dan urutkanVarian', () => {
-  it('menampilkan ukuran tersedia tanpa duplikat, terurut numerik', () => {
+  it('menampilkan ukuran tersedia pada satu produk, terurut numerik', () => {
     const varian = [
       { ukuran: '42', tersedia: true },
       { ukuran: '9', tersedia: true },
@@ -77,6 +113,10 @@ describe('ringkasUkuran dan urutkanVarian', () => {
     expect(ringkasUkuran(undefined)).toEqual([])
   })
 
+  it('mengumpulkan ukuran tersedia dari semua produk', () => {
+    expect(daftarUkuran(semua)).toEqual(['40', '42'])
+  })
+
   it('mengurutkan varian berdasarkan ukuran lalu warna', () => {
     const varian = [
       { ukuran: '42', warna: 'Putih' },
@@ -85,10 +125,8 @@ describe('ringkasUkuran dan urutkanVarian', () => {
     ]
     expect(urutkanVarian(varian).map((v) => `${v.ukuran} ${v.warna}`)).toEqual(['9 Hitam', '42 Hitam', '42 Putih'])
   })
-})
 
-describe('adaStok', () => {
-  it('benar jika ada minimal satu varian tersedia', () => {
+  it('adaStok benar jika ada minimal satu varian tersedia', () => {
     expect(adaStok({ varian: [{ tersedia: false }, { tersedia: true }] })).toBe(true)
     expect(adaStok({ varian: [{ tersedia: false }] })).toBe(false)
     expect(adaStok({ varian: [] })).toBe(false)
@@ -106,6 +144,7 @@ describe('petakanKatalog', () => {
       category_name: 'Sneakers',
       brand_name: 'Adidas',
       in_stock: true,
+      created_at: '2026-11-10T00:00:00Z',
     },
   ]
   const varianRows = [
@@ -124,6 +163,7 @@ describe('petakanKatalog', () => {
         merek: 'Adidas',
         gambar: null,
         deskripsi: 'Klasik',
+        dibuat: '2026-11-10T00:00:00Z',
         varian: [
           { id: 'v1', ukuran: '42', warna: 'Hitam', tersedia: true },
           { id: 'v2', ukuran: '43', warna: 'Putih', tersedia: false },
