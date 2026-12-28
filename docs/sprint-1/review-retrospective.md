@@ -84,4 +84,4 @@ Penyebab sisa pekerjaan:
 |---|---|---|
 | Tambahkan Edge Function `create-employee` dan kerangka tata letak ke backlog Sprint 2 | Maulana | Kondisional |
 | Definition of Done memuat lint, build, test, bukti tampilan, dan bukti deployment | Seluruh Tim | Kondisional |
-| Tinjauan silang untuk area sensitif (RLS, autentikasi) sebelum merge | Seluruh Tim | Kondis
+| Tinjauan silang untuk area sensitif (RLS, autentikasi) sebelum merge | Seluruh Tim | Kondisional |
